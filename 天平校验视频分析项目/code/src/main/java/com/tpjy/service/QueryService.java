@@ -131,6 +131,7 @@ public class QueryService {
         d.setRecordNo(record.getRecordNo());
         d.setCheckDate(TpjyUtils.formatDate(record.getCheckDate()));
         d.setPerson(record.getCheckerName());
+        d.setCheckerName(record.getCheckerName());
         d.setReviewerName(record.getReviewerName());
         d.setStatus(record.getStatus());
         d.setRemark(record.getRemark());
