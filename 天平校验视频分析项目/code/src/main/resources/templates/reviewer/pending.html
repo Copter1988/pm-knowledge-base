@@ -4,9 +4,15 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">待复核确认</h1>
+            <div class="page-sub">入口已迁移至复核确认页</div>
+        </div>
+    </div>
     <div class="card">
-        <h2>待复核确认</h2>
         <p class="notice">待复核列表已移至 <a th:href="@{/reviewer/review/pending}">复核确认页</a>。</p>
+        <a class="btn" th:href="@{/reviewer/review/pending}">前往复核确认</a>
     </div>
 </div>
 </body>

@@ -4,10 +4,22 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
-    <div class="card">
-        <h2>账号维护</h2>
-        <p class="error" th:if="${error}" th:text="${error}"></p>
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">账号维护</h1>
+            <div class="page-sub">维护检验人员、复核人员与管理员账号及其绑定校验员卡</div>
+        </div>
+    </div>
 
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="card">
+        <div class="card-head">
+            <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            </span>
+            <h3>新增账号</h3>
+        </div>
         <form class="form-grid" th:action="@{/admin/users/add}" method="post">
             <label>账号</label>
             <input type="text" name="username" required>
@@ -22,40 +34,59 @@
             <label>校验员卡号（可选）</label>
             <input type="text" name="cardCode" placeholder="例如 JY009">
             <div></div>
-            <button class="btn" type="submit">新增账号</button>
+            <div style="display:flex;align-items:center;gap:12px">
+                <button class="btn" type="submit">新增账号</button>
+                <span class="muted">新账号默认密码 123456</span>
+            </div>
         </form>
-        <p class="muted">新账号默认密码 123456。</p>
+    </section>
 
+    <section class="card">
+        <div class="card-head">
+            <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <h3>账号列表</h3>
+            <span class="spacer"></span>
+            <span class="badge info" th:text="${#lists.size(users)} + ' 个账号'">0 个账号</span>
+        </div>
         <table class="grid">
             <thead>
             <tr><th>账号</th><th>姓名</th><th>角色</th><th>卡号</th><th>状态</th><th>操作</th></tr>
             </thead>
             <tbody>
             <tr th:each="u : ${users}">
-                <td th:text="${u.username}"></td>
-                <td th:text="${u.realName}"></td>
-                <td th:text="${u.role}"></td>
-                <td th:text="${u.cardCode ?: '-'}"></td>
-                <td th:text="${u.enabled == 1 ? '启用' : '停用'}"></td>
+                <td th:text="${u.username}">-</td>
+                <td th:text="${u.realName}">-</td>
                 <td>
-                    <a class="btn" th:href="@{/admin/users/edit(id=${u.id})}">编辑</a>
-                    <form th:action="@{/admin/users/disable}" method="post" style="display:inline" th:if="${u.enabled == 1}">
+                    <span class="badge info" th:if="${u.role == 'CHECKER'}">检验人员</span>
+                    <span class="badge warn" th:if="${u.role == 'REVIEWER'}">复核人员</span>
+                    <span class="badge" th:if="${u.role == 'ADMIN'}">管理员</span>
+                </td>
+                <td th:text="${u.cardCode ?: '-'}">-</td>
+                <td>
+                    <span class="badge ok" th:if="${u.enabled == 1}">启用</span>
+                    <span class="badge bad" th:if="${u.enabled != 1}">停用</span>
+                </td>
+                <td>
+                    <a class="btn secondary sm" th:href="@{/admin/users/edit(id=${u.id})}">编辑</a>
+                    <form th:action="@{/admin/users/disable}" method="post" th:if="${u.enabled == 1}">
                         <input type="hidden" name="userId" th:value="${u.id}">
-                        <button class="btn" type="submit">停用</button>
+                        <button class="btn danger sm" type="submit">停用</button>
                     </form>
-                    <form th:action="@{/admin/users/enable}" method="post" style="display:inline" th:if="${u.enabled != 1}">
+                    <form th:action="@{/admin/users/enable}" method="post" th:if="${u.enabled != 1}">
                         <input type="hidden" name="userId" th:value="${u.id}">
-                        <button class="btn" type="submit">启用</button>
+                        <button class="btn secondary sm" type="submit">启用</button>
                     </form>
-                    <form th:action="@{/admin/users/reset-password}" method="post" style="display:inline">
+                    <form th:action="@{/admin/users/reset-password}" method="post">
                         <input type="hidden" name="userId" th:value="${u.id}">
-                        <button class="btn" type="submit">重置密码</button>
+                        <button class="btn secondary sm" type="submit">重置密码</button>
                     </form>
                 </td>
             </tr>
             </tbody>
         </table>
-    </div>
+    </section>
 </div>
 </body>
 </html>

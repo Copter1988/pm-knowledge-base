@@ -4,9 +4,15 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">天平与模板维护</h1>
+            <div class="page-sub">入口已迁移至主数据维护</div>
+        </div>
+    </div>
     <div class="card">
-        <h2>天平与模板维护</h2>
-        <p class="notice">天平主数据维护已移至 <a th:href="@{/admin/masterdata}">这里</a>。</p>
+        <p class="notice">天平主数据维护已移至 <a th:href="@{/admin/masterdata}">主数据维护</a>。</p>
+        <a class="btn" th:href="@{/admin/masterdata}">前往主数据维护</a>
     </div>
 </div>
 </body>

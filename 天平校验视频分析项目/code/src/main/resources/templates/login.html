@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2563eb">
     <title>登录 · 天平校验系统</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<body class="auth-body">
 <div class="login-box">
     <div class="login-brand">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -27,7 +28,9 @@
         <p class="error" th:if="${error}" th:text="${error}"></p>
         <button class="btn btn-block" type="submit">登录</button>
     </form>
-    <p class="muted" style="margin-top:16px">演示账号：admin / liyi / lier / qiyi，密码均为 123456</p>
+    <div class="demo-hint">
+        演示账号：<strong>admin / liyi / lier / qiyi</strong>，密码均为 <strong>123456</strong>
+    </div>
 </div>
 </body>
 </html>

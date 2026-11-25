@@ -4,8 +4,17 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">编辑天平</h1>
+            <div class="page-sub" th:text="|天平编号：${balance.balanceCode}|">天平编号</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn secondary" th:href="@{/admin/masterdata}">返回主数据</a>
+        </div>
+    </div>
+
     <div class="card">
-        <h2>编辑天平</h2>
         <form class="form-grid" th:action="@{/admin/masterdata/edit}" method="post">
             <input type="hidden" name="id" th:value="${balance.id}">
             <label>天平编号</label>
@@ -31,7 +40,7 @@
                             th:attr="data-l1=${box.weightL1},data-l2=${box.weightL2},data-l3=${box.weightL3}"
                             th:text="${box.boxNo + (box.weightL1 != null ? ' · ' + box.weightL1 + '/' + box.weightL2 + '/' + box.weightL3 : '')}"></option>
                 </select>
-                <button class="btn" type="button"
+                <button class="btn secondary" type="button"
                         onclick="importWeightBox('editWeightBox','editWeightL1','editWeightL2','editWeightL3')">
                     导入砝码重量
                 </button>

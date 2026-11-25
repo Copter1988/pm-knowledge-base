@@ -1,11 +1,20 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('我的校验记录')}"></head>
+<head th:replace="~{fragments/layout :: head('记录查询')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">记录查询</h1>
+            <div class="page-sub">按天平与日期筛选，默认只显示已复核记录</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn secondary" th:href="@{/checker/curve}">称重值曲线</a>
+        </div>
+    </div>
+
     <div class="card">
-        <h2>我的校验记录</h2>
         <form method="get" th:action="@{/checker/records}" class="query-form">
             <select name="balanceId">
                 <option value="">全部天平</option>
@@ -13,24 +22,40 @@
                         th:selected="${b.id == balanceId}"></option>
             </select>
             <input type="date" name="from" th:value="${from}">
+            <span class="muted">至</span>
             <input type="date" name="to" th:value="${to}">
             <label><input type="checkbox" name="includeVoid" value="true" th:checked="${includeVoid}"> 含已作废</label>
             <button class="btn" type="submit">查询</button>
         </form>
-        <p class="muted" th:text="|共 ${pageResult.total} 条（默认只显示已复核记录）|"></p>
+
+        <p class="muted" th:text="|共 ${pageResult.total} 条记录|"></p>
         <p class="placeholder" th:if="${#lists.isEmpty(pageResult.list)}">暂无符合条件的记录。请先在记录管理模块完成提交和复核。</p>
+
         <table class="grid" th:unless="${#lists.isEmpty(pageResult.list)}">
+            <thead>
             <tr><th>记录号</th><th>校验日期</th><th>天平</th><th>检验人员</th><th>结论</th><th>状态</th><th>曲线</th></tr>
+            </thead>
+            <tbody>
             <tr th:each="r : ${pageResult.list}">
-                <td th:text="${r.recordNo}"></td>
-                <td th:text="${r.checkDate == null ? '-' : #dates.format(r.checkDate, 'yyyy-MM-dd HH:mm')}"></td>
-                <td th:text="${r.balanceCode ?: r.balanceId}"></td>
-                <td th:text="${r.checkerName ?: r.checkerId}"></td>
-                <td th:text="${r.result == 1 ? '合格' : (r.result == 0 ? '不合格' : '-')}"></td>
-                <td th:text="${r.status}"></td>
-                <td><a th:href="@{/checker/curve(recordId=${r.id})}">查看曲线</a></td>
+                <td th:text="${r.recordNo}">-</td>
+                <td th:text="${r.checkDate == null ? '-' : #dates.format(r.checkDate, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td th:text="${r.balanceCode ?: r.balanceId}">-</td>
+                <td th:text="${r.checkerName ?: r.checkerId}">-</td>
+                <td>
+                    <span class="badge ok" th:if="${r.result == 1}">合格</span>
+                    <span class="badge bad" th:if="${r.result == 0}">不合格</span>
+                    <span class="muted" th:if="${r.result == null}">-</span>
+                </td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${r.status == '已复核' ? 'ok' : (r.status == '待复核' ? 'info' : 'warn')}"
+                          th:text="${r.status}">状态</span>
+                </td>
+                <td><a class="btn secondary sm" th:href="@{/checker/curve(recordId=${r.id})}">查看曲线</a></td>
             </tr>
+            </tbody>
         </table>
+
         <div class="pager" th:if="${pageResult.total > pageResult.pageSize}">
             <a th:if="${pageResult.page > 1}" th:href="@{/checker/records(balanceId=${balanceId},from=${from},to=${to},includeVoid=${includeVoid},page=${pageResult.page - 1})}">上一页</a>
             <span th:text="|第 ${pageResult.page} 页|"></span>

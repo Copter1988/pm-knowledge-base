@@ -4,10 +4,23 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
-    <div class="card">
-        <h2>天平主数据维护</h2>
-        <p class="error" th:if="${error}" th:text="${error}"></p>
 
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">主数据维护</h1>
+            <div class="page-sub">天平、砝码盒与记录模板字段的统一维护入口</div>
+        </div>
+    </div>
+
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="card">
+        <div class="card-head">
+            <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/></svg>
+            </span>
+            <h3>新增天平</h3>
+        </div>
         <form class="form-grid" th:action="@{/admin/masterdata/add}" method="post">
             <label>天平编号</label>
             <input type="text" name="balanceCode" required>
@@ -31,7 +44,7 @@
                             th:attr="data-l1=${box.weightL1},data-l2=${box.weightL2},data-l3=${box.weightL3}"
                             th:text="${box.boxNo + (box.weightL1 != null ? ' · ' + box.weightL1 + '/' + box.weightL2 + '/' + box.weightL3 : '')}"></option>
                 </select>
-                <button class="btn" type="button"
+                <button class="btn secondary" type="button"
                         onclick="importWeightBox('addWeightBox','addWeightL1','addWeightL2','addWeightL3')">
                     导入砝码重量
                 </button>
@@ -45,32 +58,49 @@
             <div></div>
             <button class="btn" type="submit">新增天平</button>
         </form>
+    </section>
 
+    <section class="card">
+        <div class="card-head">
+            <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </span>
+            <h3>天平清单</h3>
+            <span class="spacer"></span>
+            <span class="badge info" th:text="${#lists.size(balances)} + ' 台'">0 台</span>
+        </div>
         <table class="grid">
             <thead>
             <tr><th>编号</th><th>科室</th><th>量程</th><th>精度</th><th>砝码盒</th><th>L1/L2/L3 (g)</th><th>操作</th></tr>
             </thead>
             <tbody>
             <tr th:each="b : ${balances}">
-                <td th:text="${b.balanceCode}"></td>
-                <td th:text="${b.dept ?: '-'}"></td>
-                <td th:text="${b.range1 ?: '-'}"></td>
-                <td th:text="${b.range1Precision ?: '-'}"></td>
-                <td th:text="${b.weightBoxNo ?: '未关联'}"></td>
-                <td th:text="${b.weightL1} + ' / ' + ${b.weightL2} + ' / ' + ${b.weightL3}"></td>
+                <td th:text="${b.balanceCode}">-</td>
+                <td th:text="${b.dept ?: '-'}">-</td>
+                <td th:text="${b.range1 ?: '-'}">-</td>
+                <td th:text="${b.range1Precision ?: '-'}">-</td>
+                <td th:text="${b.weightBoxNo ?: '未关联'}">-</td>
+                <td th:text="${b.weightL1} + ' / ' + ${b.weightL2} + ' / ' + ${b.weightL3}">-</td>
                 <td>
-                    <a class="btn" th:href="@{/admin/masterdata/edit(id=${b.id})}">编辑</a>
-                    <form th:action="@{/admin/masterdata/delete}" method="post" style="display:inline">
+                    <a class="btn secondary sm" th:href="@{/admin/masterdata/edit(id=${b.id})}">编辑</a>
+                    <form th:action="@{/admin/masterdata/delete}" method="post">
                         <input type="hidden" name="id" th:value="${b.id}">
-                        <button class="btn" type="submit">删除</button>
+                        <button class="btn danger sm" type="submit">删除</button>
                     </form>
                 </td>
             </tr>
             </tbody>
         </table>
+    </section>
 
-        <h3>砝码盒维护</h3>
-        <p class="notice">砝码盒用于记录这台天平使用的一盒标准砝码。把砝码盒分配给天平后，复核详情和PDF会显示对应盒号，便于追溯设备配置。</p>
+    <section class="card">
+        <div class="card-head">
+            <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </span>
+            <h3>砝码盒维护</h3>
+        </div>
+        <p class="notice">砝码盒用于记录这台天平使用的一盒标准砝码。把砝码盒分配给天平后，复核详情和 PDF 会显示对应盒号，便于追溯设备配置。</p>
         <form class="form-grid" th:action="@{/admin/masterdata/weightbox/add}" method="post">
             <label>盒号</label>
             <input type="text" name="boxNo" required>
@@ -91,24 +121,31 @@
             </thead>
             <tbody>
             <tr th:each="b : ${weightBoxes}">
-                <td th:text="${b.boxNo}"></td>
-                <td th:text="${b.weightL1 != null ? b.weightL1 + ' / ' + b.weightL2 + ' / ' + b.weightL3 : '未填写'}"></td>
-                <td th:text="${b.remark ?: '-'}"></td>
-                <td th:text="${weightBoxUsage.get(b.id) ?: 0} + ' 台'"></td>
+                <td th:text="${b.boxNo}">-</td>
+                <td th:text="${b.weightL1 != null ? b.weightL1 + ' / ' + b.weightL2 + ' / ' + b.weightL3 : '未填写'}">-</td>
+                <td th:text="${b.remark ?: '-'}">-</td>
+                <td th:text="${weightBoxUsage.get(b.id) ?: 0} + ' 台'">0 台</td>
                 <td>
-                    <a class="btn" th:href="@{/admin/masterdata/weightbox/edit(id=${b.id})}">编辑</a>
-                    <form th:action="@{/admin/masterdata/weightbox/delete}" method="post" style="display:inline">
+                    <a class="btn secondary sm" th:href="@{/admin/masterdata/weightbox/edit(id=${b.id})}">编辑</a>
+                    <form th:action="@{/admin/masterdata/weightbox/delete}" method="post">
                         <input type="hidden" name="id" th:value="${b.id}">
-                        <button class="btn" type="submit">删除</button>
+                        <button class="btn danger sm" type="submit">删除</button>
                     </form>
                 </td>
             </tr>
             </tbody>
         </table>
+    </section>
 
-        <h3>记录模板维护</h3>
+    <section class="card">
+        <div class="card-head">
+            <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <h3>记录模板维护</h3>
+        </div>
         <div class="notice">
-            这里不是新增数据库字段，而是选择“记录详情和PDF中要额外显示的信息”。
+            这里不是新增数据库字段，而是选择「记录详情和PDF中要额外显示的信息」。
             字段类型决定读取什么数据，显示名决定用户看到的中文名称。
         </div>
         <form class="form-grid" th:action="@{/admin/masterdata/template/add}" method="post">
@@ -131,28 +168,31 @@
             </thead>
             <tbody>
             <tr th:each="t : ${templates}">
-                <td th:text="${t.fieldKey}"></td>
+                <td th:text="${t.fieldKey}">-</td>
                 <td th:text="${templateFieldChoices.get(t.fieldKey) ?: '未知字段，建议删除'}"
-                    th:classappend="${templateFieldChoices.containsKey(t.fieldKey)} ? '' : 'error'"></td>
-                <td th:text="${t.fieldLabel}"></td>
-                <td th:text="${t.visible == 1 ? '显示' : '隐藏'}"></td>
-                <td th:text="${t.required == 1 ? '必填' : '非必填'}"></td>
-                <td th:text="${t.sortNo}"></td>
+                    th:classappend="${templateFieldChoices.containsKey(t.fieldKey)} ? '' : 'error'">-</td>
+                <td th:text="${t.fieldLabel}">-</td>
                 <td>
-                    <a class="btn" th:href="@{/admin/masterdata/template/edit(id=${t.id})}">编辑</a>
-                    <form th:action="@{/admin/masterdata/template/toggle-visible}" method="post" style="display:inline">
+                    <span class="badge ok" th:if="${t.visible == 1}">显示</span>
+                    <span class="badge warn" th:if="${t.visible != 1}">隐藏</span>
+                </td>
+                <td th:text="${t.required == 1 ? '必填' : '非必填'}">-</td>
+                <td th:text="${t.sortNo}">-</td>
+                <td>
+                    <a class="btn secondary sm" th:href="@{/admin/masterdata/template/edit(id=${t.id})}">编辑</a>
+                    <form th:action="@{/admin/masterdata/template/toggle-visible}" method="post">
                         <input type="hidden" name="id" th:value="${t.id}">
-                        <button class="btn" type="submit" th:text="${t.visible == 1 ? '隐藏' : '显示'}"></button>
+                        <button class="btn secondary sm" type="submit" th:text="${t.visible == 1 ? '隐藏' : '显示'}">隐藏</button>
                     </form>
-                    <form th:action="@{/admin/masterdata/template/delete}" method="post" style="display:inline">
+                    <form th:action="@{/admin/masterdata/template/delete}" method="post">
                         <input type="hidden" name="id" th:value="${t.id}">
-                        <button class="btn" type="submit">删除</button>
+                        <button class="btn danger sm" type="submit">删除</button>
                     </form>
                 </td>
             </tr>
             </tbody>
         </table>
-    </div>
+    </section>
 </div>
 <script>
     function importWeightBox(selectId, l1Id, l2Id, l3Id) {

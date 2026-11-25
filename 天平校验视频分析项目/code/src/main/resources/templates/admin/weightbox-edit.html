@@ -4,8 +4,17 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">编辑砝码盒</h1>
+            <div class="page-sub" th:text="|盒号：${box.boxNo}|">盒号</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn secondary" th:href="@{/admin/masterdata}">返回主数据</a>
+        </div>
+    </div>
+
     <div class="card">
-        <h2>编辑砝码盒</h2>
         <form class="form-grid" th:action="@{/admin/masterdata/weightbox/edit}" method="post">
             <input type="hidden" name="id" th:value="${box.id}">
             <label>盒号</label>
