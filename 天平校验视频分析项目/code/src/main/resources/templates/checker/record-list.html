@@ -6,6 +6,7 @@
 <div class="container">
     <div class="page-head">
         <div>
+            <p class="page-eyebrow">My records · 我的记录</p>
             <h1 class="page-title">我的校验记录</h1>
             <div class="page-sub">草稿、待复核与被打回的记录；录错可作废后重建</div>
         </div>
@@ -16,6 +17,7 @@
 
     <div class="card">
         <div class="empty-state" th:if="${#lists.isEmpty(records)}">
+            <svg th:replace="~{fragments/layout :: hedgehog-scene}"></svg>
             <p>暂无待复核 / 草稿记录</p>
             <p class="muted">导入一段校验视频，系统会自动完成识别与预填。</p>
             <a class="btn" th:href="@{/checker/record/import}">新建校验记录</a>
@@ -47,5 +49,6 @@
         </table>
     </div>
 </div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

@@ -7,6 +7,7 @@
 
     <div class="page-head" th:if="${result != null}">
         <div>
+            <p class="page-eyebrow">Recognition · 识别结果</p>
             <h1 class="page-title">校验结果核对</h1>
             <div class="page-sub">
                 识别耗时 <span th:text="${result.elapsedMillis}">0</span> ms
@@ -167,5 +168,6 @@
         </div>
     </div>
 </div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

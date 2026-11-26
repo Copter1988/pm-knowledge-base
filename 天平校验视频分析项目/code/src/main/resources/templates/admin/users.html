@@ -6,6 +6,7 @@
 <div class="container">
     <div class="page-head">
         <div>
+            <p class="page-eyebrow">Accounts · 账号维护</p>
             <h1 class="page-title">账号维护</h1>
             <div class="page-sub">维护检验人员、复核人员与管理员账号及其绑定校验员卡</div>
         </div>
@@ -60,7 +61,7 @@
                 <td th:text="${u.realName}">-</td>
                 <td>
                     <span class="badge info" th:if="${u.role == 'CHECKER'}">检验人员</span>
-                    <span class="badge warn" th:if="${u.role == 'REVIEWER'}">复核人员</span>
+                    <span class="badge purple" th:if="${u.role == 'REVIEWER'}">复核人员</span>
                     <span class="badge" th:if="${u.role == 'ADMIN'}">管理员</span>
                 </td>
                 <td th:text="${u.cardCode ?: '-'}">-</td>
@@ -88,5 +89,6 @@
         </table>
     </section>
 </div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

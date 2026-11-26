@@ -6,6 +6,7 @@
 <div class="container">
     <div class="page-head">
         <div>
+            <p class="page-eyebrow">New calibration · 新建校验</p>
             <h1 class="page-title">新建校验记录</h1>
             <div class="page-sub">导入校验视频，系统自动识别身份卡、天平铭牌与 9 次稳定示值</div>
         </div>
@@ -82,6 +83,7 @@
                     <div><b>等待复核确认</b><span class="muted">提交后记录进入待复核状态，示值锁定，由复核人员确认或打回。</span></div>
                 </li>
             </ol>
+            <svg th:replace="~{fragments/layout :: hedgehog-scene}"></svg>
         </aside>
     </div>
 </div>
@@ -100,5 +102,6 @@
         });
     })();
 </script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

@@ -7,6 +7,7 @@
 
     <div class="page-head">
         <div>
+            <p class="page-eyebrow">Curve · 称重曲线</p>
             <h1 class="page-title">称重值曲线</h1>
             <div class="page-sub">按 L1 / L2 / L3 分组展示已复核记录的示值与允差范围</div>
         </div>
@@ -98,5 +99,6 @@
         <p class="placeholder" th:if="${#lists.isEmpty(records)}">暂无已复核记录，请先完成记录复核。</p>
     </div>
 </div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

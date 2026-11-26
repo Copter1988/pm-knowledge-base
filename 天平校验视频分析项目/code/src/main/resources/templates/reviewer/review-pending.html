@@ -6,6 +6,7 @@
 <div class="container">
     <div class="page-head">
         <div>
+            <p class="page-eyebrow">Review queue · 待复核</p>
             <h1 class="page-title">待复核确认</h1>
             <div class="page-sub">核对检验人员提交的记录，确认后锁定并归档</div>
         </div>
@@ -16,6 +17,7 @@
 
     <div class="card">
         <div class="empty-state" th:if="${#lists.isEmpty(records)}">
+            <svg th:replace="~{fragments/layout :: hedgehog-scene}"></svg>
             <p>暂无待复核记录</p>
             <p class="muted">检验人员提交记录后会自动出现在这里。</p>
         </div>
@@ -56,5 +58,6 @@
         </div>
     </div>
 </div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>
