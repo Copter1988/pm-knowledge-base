@@ -110,13 +110,15 @@
         <div class="notice">
             这里不是新增数据库字段，而是选择“记录详情和PDF中要额外显示的信息”。
             字段类型决定读取什么数据，显示名决定用户看到的中文名称。
+            已添加过的字段会在下拉框中标记“已添加”并禁止重复选择。
         </div>
         <form class="form-grid" th:action="@{/admin/masterdata/template/add}" method="post">
             <label>要显示的信息</label>
             <select name="fieldKey" required>
                 <option value="">请选择字段用途</option>
                 <option th:each="choice : ${templateFieldChoices}" th:value="${choice.key}"
-                        th:text="${choice.value}"></option>
+                        th:disabled="${#lists.contains(usedTemplateKeys, choice.key)}"
+                        th:text="${choice.value + (#lists.contains(usedTemplateKeys, choice.key) ? '（已添加）' : '')}"></option>
             </select>
             <label>显示名</label>
             <input type="text" name="fieldLabel" placeholder="例如 砝码盒编号" required>

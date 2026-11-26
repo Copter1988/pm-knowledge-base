@@ -2,8 +2,10 @@ package com.tpjy.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.tpjy.entity.Balance;
+import com.tpjy.entity.RecordTemplate;
 import com.tpjy.entity.WeightBox;
 import com.tpjy.mapper.BalanceMapper;
+import com.tpjy.mapper.RecordTemplateMapper;
 import com.tpjy.mapper.WeightBoxMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,8 @@ class MasterDataControllerTest {
     private BalanceMapper balanceMapper;
     @Autowired
     private WeightBoxMapper weightBoxMapper;
+    @Autowired
+    private RecordTemplateMapper templateMapper;
 
     @Test
     @DisplayName("新增天平后列表可见")
@@ -151,6 +155,35 @@ class MasterDataControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("导入砝码重量")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("记录详情和PDF")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("要显示的信息")));
+    }
+
+    @Test
+    @DisplayName("模板字段重复添加时给出友好提示且不再插入")
+    void duplicateTemplateField_isRejected() throws Exception {
+        HttpSession admin = login("admin");
+        Long before = templateMapper.selectCount(
+                new QueryWrapper<RecordTemplate>().eq("field_key", "range_text"));
+
+        mvc.perform(get("/admin/masterdata")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("（已添加）")));
+
+        mvc.perform(post("/admin/masterdata/template/add")
+                        .param("fieldKey", "range_text")
+                        .param("fieldLabel", "重复量程字段")
+                        .param("sortNo", "99")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().is3xxRedirection());
+
+        Long after = templateMapper.selectCount(
+                new QueryWrapper<RecordTemplate>().eq("field_key", "range_text"));
+        assertEquals(before, after);
+
+        mvc.perform(get("/admin/masterdata")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("该字段已经存在")));
     }
 
     private HttpSession login(String username) throws Exception {

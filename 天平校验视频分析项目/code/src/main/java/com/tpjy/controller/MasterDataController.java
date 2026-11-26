@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +49,13 @@ public class MasterDataController {
         model.addAttribute("balances", balances);
         model.addAttribute("weightBoxes", boxes);
         model.addAttribute("weightBoxUsage", boxUsage);
-        model.addAttribute("templates", masterDataService.listTemplates());
+        List<RecordTemplate> templates = masterDataService.listTemplates();
+        List<String> usedTemplateKeys = new ArrayList<String>();
+        for (RecordTemplate template : templates) {
+            usedTemplateKeys.add(template.getFieldKey());
+        }
+        model.addAttribute("templates", templates);
+        model.addAttribute("usedTemplateKeys", usedTemplateKeys);
         model.addAttribute("templateFieldChoices", templateFieldChoices());
         return "admin/masterdata";
     }
@@ -186,6 +193,11 @@ public class MasterDataController {
                               RedirectAttributes redirectAttributes) {
         if (!templateFieldChoices().containsKey(fieldKey)) {
             redirectAttributes.addFlashAttribute("error", "请选择系统支持的模板字段");
+            return "redirect:/admin/masterdata";
+        }
+        if (masterDataService.findTemplateByKey(fieldKey) != null) {
+            redirectAttributes.addFlashAttribute("error",
+                    "该字段已经存在，请直接编辑已有字段，不能重复添加");
             return "redirect:/admin/masterdata";
         }
         RecordTemplate t = new RecordTemplate();

@@ -102,6 +102,11 @@ public class MasterDataService {
         return templateMapper.selectById(id);
     }
 
+    public RecordTemplate findTemplateByKey(String fieldKey) {
+        return templateMapper.selectOne(
+                new QueryWrapper<RecordTemplate>().eq("field_key", fieldKey));
+    }
+
     public List<RecordTemplate> listTemplates() {
         return templateMapper.selectList(null);
     }
