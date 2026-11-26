@@ -97,6 +97,9 @@ class ExportServiceTest {
         assertTrue(html.contains("2026-06-29 10:15"), "应显示完整测量时间");
         assertTrue(html.contains("50000.3 mg"), "应保留天平实际显示值和单位");
         assertTrue(html.contains("50.0003"), "应同时显示换算后的克值");
+        assertTrue(html.contains("2026-06-29 10:12:48"), "应显示完整录制时间");
+        assertTrue(html.contains("人声识别 + 文件名补全时间"), "应显示录制时间来源");
+        assertTrue(html.contains("塞托里斯浅色 LCD v4"), "应显示本次屏幕配置快照");
         assertFalse(html.contains("不在本导出件中打印"), "旧的不显示时间说明应删除");
         assertTrue(html.contains("不合格"));
     }
@@ -142,6 +145,12 @@ class ExportServiceTest {
         d.setRangeText("Max 220 g · d 0.1 mg");
         d.setPrecisionText("0.1mg");
         d.setCheckDate("2026-06-29 10:13");
+        d.setRecordingTime("2026-06-29 10:12:48");
+        d.setRecordingTimeSource("人声识别 + 文件名补全时间");
+        d.setScreenProfileName("塞托里斯浅色 LCD");
+        d.setScreenProfileVersion(4);
+        d.setScreenProfileText("塞托里斯浅色 LCD v4");
+        d.setScreenProfileSourceText("按天平绑定型号配置识别");
         d.setStatus(Constants.STATUS_REVIEWED);
         d.setCleanOk(1);
         d.setLevelOk(1);

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('屏幕型号配置')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: topbar}"></nav>
+<div class="container">
+    <div class="card">
+        <h2>屏幕型号配置</h2>
+        <p class="error" th:if="${error}" th:text="${error}"></p>
+        <p class="notice" th:if="${message}" th:text="${message}"></p>
+        <div class="notice">
+            型号配置用于不同天平的屏幕预处理和稳定判断。系统先使用型号配置；配置不适用时自动回退通用 OCR，并提示校验人员。
+        </div>
+        <p><a class="btn" th:href="@{/admin/screen-profiles/new}">新增屏幕配置</a></p>
+
+        <h3>当前生效配置</h3>
+        <div class="empty-state" th:if="${#lists.isEmpty(activeProfiles)}">暂无生效配置</div>
+        <table class="grid" th:unless="${#lists.isEmpty(activeProfiles)}">
+            <thead>
+            <tr>
+                <th>配置名称</th><th>标识</th><th>品牌/型号</th><th>版本</th>
+                <th>屏幕区域</th><th>预处理</th><th>生效时间</th><th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${activeProfiles}">
+                <td th:text="${p.displayName}"></td>
+                <td th:text="${p.profileKey}"></td>
+                <td th:text="${(p.brand ?: '-') + ' / ' + (p.model ?: '-')}"></td>
+                <td th:text="|V${p.versionNo}|"></td>
+                <td th:text="${p.roiX != null ? p.roiX + '%, ' + p.roiY + '%, ' + p.roiWidth + '% × ' + p.roiHeight + '%' : '全画面'}"></td>
+                <td th:text="${p.preprocessMode}"></td>
+                <td th:text="${p.effectiveFrom != null ? #dates.format(p.effectiveFrom, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+                <td><a class="btn" th:href="@{/admin/screen-profiles/edit(id=${p.id})}">发布新版本</a></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h3>版本历史</h3>
+        <table class="grid">
+            <thead>
+            <tr><th>配置标识</th><th>名称</th><th>版本</th><th>状态</th><th>生效开始</th><th>生效结束</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${allProfiles}">
+                <td th:text="${p.profileKey}"></td>
+                <td th:text="${p.displayName}"></td>
+                <td th:text="|V${p.versionNo}|"></td>
+                <td th:text="${p.active == 1 ? '生效中' : '历史版本'}"></td>
+                <td th:text="${p.effectiveFrom != null ? #dates.format(p.effectiveFrom, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+                <td th:text="${p.effectiveTo != null ? #dates.format(p.effectiveTo, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

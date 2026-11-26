@@ -36,6 +36,13 @@
                     导入砝码重量
                 </button>
             </div>
+            <label>屏幕型号配置</label>
+            <select name="screenProfileId">
+                <option value="">未绑定</option>
+                <option th:each="profile : ${screenProfiles}" th:value="${profile.id}"
+                        th:selected="${balance.screenProfileId != null && balance.screenProfileId == profile.id}"
+                        th:text="${profile.displayName + ' V' + profile.versionNo + ' · ' + profile.profileKey}"></option>
+            </select>
             <label>砝码 L1 (g)</label>
             <input id="editWeightL1" type="text" name="weightL1" th:value="${balance.weightL1}" required>
             <label>砝码 L2 (g)</label>

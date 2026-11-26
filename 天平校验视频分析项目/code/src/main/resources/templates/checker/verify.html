@@ -32,9 +32,19 @@
                 <tr><th>天平铭牌量程</th><td colspan="3" th:text="${result.nameplateRangeText ?: '未完整识别，按数据库主数据执行'}"></td></tr>
                 <tr><th>校验日期</th><td th:text="${result.checkDate ?: '-'}"></td>
                     <th>视频号</th><td th:text="${result.videoNo ?: '由记录管理模块生成'}"></td></tr>
+                <tr><th>录制时间</th><td th:text="${result.recordingTime ?: '-'}"></td>
+                    <th>时间来源</th><td th:text="${result.recordingTimeSource ?: '-'}"></td></tr>
+                <tr><th>屏幕型号配置</th>
+                    <td th:text="${result.screenProfileName == null ? '未绑定（通用 OCR）'
+                        : result.screenProfileName + (result.screenProfileVersion == null ? '' : ' v' + result.screenProfileVersion)}"></td>
+                    <th>配置识别结果</th>
+                    <td th:text="${result.screenProfileFallback == true ? '型号配置失败，已回退通用 OCR'
+                        : (result.screenProfileName == null ? '通用 OCR' : '已使用型号配置')}"></td></tr>
                 <tr><th>身份识别方式</th><td colspan="3" th:text="${result.identityMethod ?: '-'}"></td></tr>
             </table>
             <p class="muted" th:if="${result.cardOcrText != null}" th:text="|文字卡 OCR：${result.cardOcrText}|"></p>
+            <p class="notice" th:if="${result.recordingTimeWarning != null}"
+               th:text="${result.recordingTimeWarning}"></p>
 
             <video class="video" th:if="${videoUrl != null}" th:src="${videoUrl}" controls preload="metadata"></video>
 

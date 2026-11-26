@@ -36,6 +36,12 @@
                     导入砝码重量
                 </button>
             </div>
+            <label>屏幕型号配置</label>
+            <select name="screenProfileId">
+                <option value="">未绑定</option>
+                <option th:each="profile : ${screenProfiles}" th:value="${profile.id}"
+                        th:text="${profile.displayName + ' V' + profile.versionNo + ' · ' + profile.profileKey}"></option>
+            </select>
             <label>砝码 L1 (g)</label>
             <input id="addWeightL1" type="text" name="weightL1" required>
             <label>砝码 L2 (g)</label>
@@ -48,7 +54,7 @@
 
         <table class="grid">
             <thead>
-            <tr><th>编号</th><th>科室</th><th>量程</th><th>精度</th><th>砝码盒</th><th>L1/L2/L3 (g)</th><th>操作</th></tr>
+            <tr><th>编号</th><th>科室</th><th>量程</th><th>精度</th><th>砝码盒</th><th>屏幕配置</th><th>L1/L2/L3 (g)</th><th>操作</th></tr>
             </thead>
             <tbody>
             <tr th:each="b : ${balances}">
@@ -57,6 +63,7 @@
                 <td th:text="${b.range1 ?: '-'}"></td>
                 <td th:text="${b.range1Precision ?: '-'}"></td>
                 <td th:text="${b.weightBoxNo ?: '未关联'}"></td>
+                <td th:text="${b.screenProfileName ?: '未绑定'}"></td>
                 <td th:text="${b.weightL1} + ' / ' + ${b.weightL2} + ' / ' + ${b.weightL3}"></td>
                 <td>
                     <a class="btn" th:href="@{/admin/masterdata/edit(id=${b.id})}">编辑</a>

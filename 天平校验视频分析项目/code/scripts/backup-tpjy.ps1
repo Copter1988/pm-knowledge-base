@@ -10,10 +10,10 @@ $ErrorActionPreference = "Stop"
 $dbUser = $env:TPJY_DB_USER
 $dbPassword = $env:TPJY_DB_PASSWORD
 if ([string]::IsNullOrWhiteSpace($dbUser) -or [string]::IsNullOrWhiteSpace($dbPassword)) {
-    throw "请先设置环境变量 TPJY_DB_USER 和 TPJY_DB_PASSWORD"
+    throw "Set TPJY_DB_USER and TPJY_DB_PASSWORD before backing up."
 }
 if (-not (Test-Path -LiteralPath $MySqlDump)) {
-    throw "找不到 mysqldump：$MySqlDump"
+    throw "mysqldump not found: $MySqlDump"
 }
 
 $backupRoot = [System.IO.Path]::GetFullPath($OutDir)
@@ -30,7 +30,7 @@ try {
     & $MySqlDump "--defaults-extra-file=$optionFile" "--single-transaction" `
         "--routines" "--triggers" "--result-file=$backupFile" $DbName
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $backupFile)) {
-        throw "mysqldump 执行失败，退出码 $LASTEXITCODE"
+        throw "mysqldump failed with exit code $LASTEXITCODE."
     }
 
     $cutoff = (Get-Date).AddDays(-$KeepDays)
@@ -38,9 +38,8 @@ try {
         Where-Object { $_.LastWriteTime -lt $cutoff } |
         Remove-Item -Force
 
-    Write-Output "备份完成：$backupFile"
-}
-finally {
+    Write-Output "Backup created: $backupFile"
+} finally {
     if (Test-Path -LiteralPath $optionFile) {
         Remove-Item -LiteralPath $optionFile -Force
     }

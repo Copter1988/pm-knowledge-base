@@ -69,6 +69,15 @@ class RecordServiceTest {
         SysUser checker = userMapper.selectOne(new QueryWrapper<SysUser>().eq("username", "liyi"));
 
         RecognitionResult result = resultOf("李一", "F001", "2026-06-29 10:13");
+        result.setScreenProfileId(9L);
+        result.setScreenProfileKey("TEST_PROFILE");
+        result.setScreenProfileName("测试屏幕");
+        result.setScreenProfileVersion(3);
+        result.setScreenProfileFallback(false);
+        result.setRecordingTime("2026-06-29 10:12:48");
+        result.setRecordingTimeSource("人声识别 + 文件名补全时间");
+        result.setRecordingTimeRawText("二零二六年六月二十九日");
+        result.setRecordingTimeOriginal("2026-06-29 10:12:48");
         StoredVideoInfo video = new StoredVideoInfo(new File("target/test-upload/video/fake.mp4"),
                 "upload/video/20260629/fake.mp4", "smoke.mp4", new Date());
 
@@ -82,6 +91,13 @@ class RecordServiceTest {
         assertEquals(balance.getId(), record.getBalanceId(), "应绑定所选天平");
         assertTrue(record.getRecordNo().matches("JY20260629-\\d{3}"),
                 "记录号应符合 JY+yyyyMMdd+3位流水，实际：" + record.getRecordNo());
+        assertEquals("测试屏幕", record.getScreenProfileName(), "应保存屏幕配置名称快照");
+        assertEquals(3, record.getScreenProfileVersion().intValue(), "应保存屏幕配置版本快照");
+        assertEquals("人声识别 + 文件名补全时间", record.getRecordingTimeSource(),
+                "应保存录制时间来源");
+        assertEquals("2026-06-29 10:12:48",
+                new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+                        .format(record.getRecordingTime()), "应保存秒级录制时间");
 
         // 9 次示值，三列齐全
         List<Reading> readings = readingMapper.selectList(

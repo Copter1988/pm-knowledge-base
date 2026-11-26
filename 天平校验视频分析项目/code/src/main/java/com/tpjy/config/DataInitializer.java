@@ -4,10 +4,12 @@ import com.tpjy.common.Constants;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.tpjy.entity.Balance;
 import com.tpjy.entity.RecordTemplate;
+import com.tpjy.entity.ScreenProfile;
 import com.tpjy.entity.SysUser;
 import com.tpjy.entity.WeightBox;
 import com.tpjy.mapper.BalanceMapper;
 import com.tpjy.mapper.RecordTemplateMapper;
+import com.tpjy.mapper.ScreenProfileMapper;
 import com.tpjy.mapper.SysUserMapper;
 import com.tpjy.mapper.WeightBoxMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +21,7 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 演示数据初始化（幂等：仅当表为空时插入）。
@@ -37,6 +40,8 @@ public class DataInitializer implements CommandLineRunner {
     @Resource
     private RecordTemplateMapper templateMapper;
     @Resource
+    private ScreenProfileMapper screenProfileMapper;
+    @Resource
     private PasswordEncoder passwordEncoder;
     @Resource
     private JdbcTemplate jdbcTemplate;
@@ -45,11 +50,14 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         ensureUserCardCodeColumn();
         ensureWeightBoxWeightColumns();
+        ensureBalanceScreenProfileColumn();
+        ensureCalibrationRecordColumns();
         backfillUserCardCodes();
         seedUsers();
         seedMasterData();
         backfillWeightBoxWeights();
         seedRecordTemplates();
+        seedScreenProfiles();
     }
 
     /** 兼容已存在的旧库：CREATE TABLE IF NOT EXISTS 不会补充新列。 */
@@ -66,6 +74,59 @@ public class DataInitializer implements CommandLineRunner {
         ensureDecimalColumn("weight_box", "weight_l1");
         ensureDecimalColumn("weight_box", "weight_l2");
         ensureDecimalColumn("weight_box", "weight_l3");
+    }
+
+    private void ensureBalanceScreenProfileColumn() {
+        ensureBigintColumn("balance", "screen_profile_id");
+    }
+
+    private void ensureCalibrationRecordColumns() {
+        ensureBigintColumn("calibration_record", "screen_profile_id");
+        ensureVarcharColumn("calibration_record", "screen_profile_key", 50);
+        ensureVarcharColumn("calibration_record", "screen_profile_name", 100);
+        ensureIntColumn("calibration_record", "screen_profile_version");
+        ensureIntColumn("calibration_record", "screen_profile_fallback");
+        ensureDateTimeColumn("calibration_record", "recording_time");
+        ensureVarcharColumn("calibration_record", "recording_time_source", 50);
+        ensureVarcharColumn("calibration_record", "recording_time_raw_text", 1000);
+        ensureDateTimeColumn("calibration_record", "recording_time_original");
+    }
+
+    private void ensureBigintColumn(String table, String column) {
+        try {
+            jdbcTemplate.execute("SELECT " + column + " FROM " + table + " WHERE 1 = 0");
+        } catch (DataAccessException e) {
+            jdbcTemplate.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " BIGINT NULL");
+            log.info("已为 {} 增加 {} 列", table, column);
+        }
+    }
+
+    private void ensureVarcharColumn(String table, String column, int length) {
+        try {
+            jdbcTemplate.execute("SELECT " + column + " FROM " + table + " WHERE 1 = 0");
+        } catch (DataAccessException e) {
+            jdbcTemplate.execute("ALTER TABLE " + table + " ADD COLUMN " + column
+                    + " VARCHAR(" + length + ") NULL");
+            log.info("已为 {} 增加 {} 列", table, column);
+        }
+    }
+
+    private void ensureIntColumn(String table, String column) {
+        try {
+            jdbcTemplate.execute("SELECT " + column + " FROM " + table + " WHERE 1 = 0");
+        } catch (DataAccessException e) {
+            jdbcTemplate.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " INT NULL");
+            log.info("已为 {} 增加 {} 列", table, column);
+        }
+    }
+
+    private void ensureDateTimeColumn(String table, String column) {
+        try {
+            jdbcTemplate.execute("SELECT " + column + " FROM " + table + " WHERE 1 = 0");
+        } catch (DataAccessException e) {
+            jdbcTemplate.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " DATETIME NULL");
+            log.info("已为 {} 增加 {} 列", table, column);
+        }
     }
 
     private void ensureDecimalColumn(String table, String column) {
@@ -127,42 +188,43 @@ public class DataInitializer implements CommandLineRunner {
             b2.setWeightL3(new BigDecimal("2"));
             weightBoxMapper.insert(b2);
         }
-        if (balanceMapper.selectCount(null) > 0) {
-            return;
+        if (balanceMapper.selectCount(null) == 0) {
+            // 浅色塞托里斯：120g / 41g（0.1mg / 0.01mg）：100g、20g、2g
+            Balance f1 = new Balance();
+            f1.setBalanceCode("F001");
+            f1.setDept("化学室");
+            f1.setUniqueNo("SJS2605002");
+            f1.setRangeCount(2);
+            f1.setRange1("120g");
+            f1.setRange1Precision("0.1mg");
+            f1.setRange2("41g");
+            f1.setRange2Precision("0.01mg");
+            f1.setInternalCalib("自动触发");
+            f1.setCheckFreq("每天");
+            f1.setWeightBoxId(2L);
+            f1.setWeightL1(new BigDecimal("100"));
+            f1.setWeightL2(new BigDecimal("20"));
+            f1.setWeightL3(new BigDecimal("2"));
+            balanceMapper.insert(f1);
+            // 梅特勒彩色触摸屏：220g / 0.1mg：200g、50g、10g
+            Balance f2 = new Balance();
+            f2.setBalanceCode("F002");
+            f2.setDept("化学室");
+            f2.setUniqueNo("DZTP170911C");
+            f2.setRangeCount(1);
+            f2.setRange1("220g");
+            f2.setRange1Precision("0.1mg");
+            f2.setInternalCalib("手动触发");
+            f2.setCheckFreq("每天");
+            f2.setWeightBoxId(1L);
+            f2.setWeightL1(new BigDecimal("200"));
+            f2.setWeightL2(new BigDecimal("50"));
+            f2.setWeightL3(new BigDecimal("10"));
+            balanceMapper.insert(f2);
         }
-        // 单量程 220g / 0.1mg：200g、50g、10g
-        Balance f1 = new Balance();
-        f1.setBalanceCode("F001");
-        f1.setDept("化学室");
-        f1.setUniqueNo("DZTP170911C");
-        f1.setRangeCount(1);
-        f1.setRange1("220g");
-        f1.setRange1Precision("0.1mg");
-        f1.setInternalCalib("手动触发");
-        f1.setCheckFreq("每天");
-        f1.setWeightBoxId(1L);
-        f1.setWeightL1(new BigDecimal("200"));
-        f1.setWeightL2(new BigDecimal("50"));
-        f1.setWeightL3(new BigDecimal("10"));
-        balanceMapper.insert(f1);
-        // 双量程 120g / 41g（0.1mg / 0.01mg，设备铭牌）：100g、20g、2g
-        Balance f2 = new Balance();
-        f2.setBalanceCode("F002");
-        f2.setDept("化学室");
-        f2.setUniqueNo("SJS2605002");
-        f2.setRangeCount(2);
-        f2.setRange1("120g");
-        f2.setRange1Precision("0.1mg");
-        f2.setRange2("41g");
-        f2.setRange2Precision("0.01mg");
-        f2.setInternalCalib("自动触发");
-        f2.setCheckFreq("每天");
-        f2.setWeightBoxId(2L);
-        f2.setWeightL1(new BigDecimal("100"));
-        f2.setWeightL2(new BigDecimal("20"));
-        f2.setWeightL3(new BigDecimal("2"));
-        balanceMapper.insert(f2);
-        log.info("已初始化天平主数据：F001（单量程）、F002（双量程）");
+        ensureF003();
+        migrateSwappedSeededBalances();
+        log.info("已初始化天平主数据：F001、F002、F003");
     }
 
     private void backfillWeightBoxWeights() {
@@ -194,5 +256,113 @@ public class DataInitializer implements CommandLineRunner {
         template.setRequired(0);
         template.setSortNo(sortNo);
         templateMapper.insert(template);
+    }
+
+    private void seedScreenProfiles() {
+        Long lightId = ensureScreenProfile("SARTORIUS_LIGHT_F001", "塞托里斯浅色 LCD",
+                "SARTORIUS", "LCD_LIGHT", "LIGHT", 4);
+        Long mettlerId = ensureScreenProfile("METTLER_COLOR_F002", "梅特勒彩色触摸屏",
+                "METTLER", "COLOR_TOUCH", "COLOR", 1);
+        Long darkId = ensureScreenProfile("SARTORIUS_DARK_F003", "塞托里斯深色 LCD",
+                "SARTORIUS", "LCD_DARK", "INVERT", 4);
+
+        bindScreenProfile("F001", lightId);
+        bindScreenProfile("F002", mettlerId);
+        bindScreenProfile("F003", darkId);
+        jdbcTemplate.update("UPDATE screen_profile SET active = 0, effective_to = CURRENT_TIMESTAMP "
+                + "WHERE profile_key IN (?, ?) AND active = 1",
+                "METTLER_COLOR_F001", "SARTORIUS_LIGHT_F002");
+    }
+
+    private Long ensureScreenProfile(String key, String displayName, String brand,
+                                     String model, String preprocess, int decimalDigits) {
+        ScreenProfile existing = screenProfileMapper.selectOne(
+                new QueryWrapper<ScreenProfile>()
+                        .eq("profile_key", key)
+                        .eq("active", 1)
+                        .orderByDesc("version_no")
+                        .last("limit 1"));
+        if (existing != null) {
+            return existing.getId();
+        }
+        ScreenProfile profile = new ScreenProfile();
+        profile.setProfileKey(key);
+        profile.setVersionNo(1);
+        profile.setDisplayName(displayName);
+        profile.setBrand(brand);
+        profile.setModel(model);
+        profile.setPreprocessMode(preprocess);
+        profile.setExpectedDecimalDigits(decimalDigits);
+        profile.setAllowMg(1);
+        profile.setStableMode("AUTO");
+        profile.setStableSeconds(2);
+        profile.setActive(1);
+        profile.setEffectiveFrom(new Date());
+        profile.setCreatedAt(new Date());
+        profile.setRemark("系统初始化配置，可根据样片调整 ROI 和预处理参数");
+        screenProfileMapper.insert(profile);
+        return profile.getId();
+    }
+
+    private void bindScreenProfile(String balanceCode, Long screenProfileId) {
+        if (screenProfileId == null) {
+            return;
+        }
+        jdbcTemplate.update("UPDATE balance SET screen_profile_id = ? "
+                        + "WHERE balance_code = ? AND (screen_profile_id IS NULL "
+                        + "OR screen_profile_id IN (SELECT id FROM screen_profile WHERE profile_key IN (?, ?)))",
+                screenProfileId, balanceCode, "METTLER_COLOR_F001", "SARTORIUS_LIGHT_F002");
+    }
+
+    /**
+     * 旧版本曾把 F001/F002 的屏幕型号对应反了。这里只迁移明确的旧种子值，
+     * 不覆盖管理员后来手工录入的其他设备。
+     */
+    private void migrateSwappedSeededBalances() {
+        jdbcTemplate.update("UPDATE balance SET unique_no = ? "
+                        + "WHERE balance_code = ? AND unique_no = ?",
+                "__TPJY_SWAP_F001__", "F001", "DZTP170911C");
+        jdbcTemplate.update("UPDATE balance SET unique_no = ? "
+                        + "WHERE balance_code = ? AND unique_no = ?",
+                "__TPJY_SWAP_F002__", "F002", "SJS2605002");
+
+        jdbcTemplate.update("UPDATE balance SET unique_no = ?, range_count = 2, "
+                        + "range1 = ?, range1_precision = ?, range2 = ?, range2_precision = ?, "
+                        + "internal_calib = ?, check_freq = ?, weight_box_id = 2, "
+                        + "weight_l1 = ?, weight_l2 = ?, weight_l3 = ? "
+                        + "WHERE balance_code = ? AND unique_no = ?",
+                "SJS2605002", "120g", "0.1mg", "41g", "0.01mg",
+                "自动触发", "每天", new BigDecimal("100"), new BigDecimal("20"),
+                new BigDecimal("2"), "F001", "__TPJY_SWAP_F001__");
+        jdbcTemplate.update("UPDATE balance SET unique_no = ?, range_count = 1, "
+                        + "range1 = ?, range1_precision = ?, range2 = NULL, range2_precision = NULL, "
+                        + "internal_calib = ?, check_freq = ?, weight_box_id = 1, "
+                        + "weight_l1 = ?, weight_l2 = ?, weight_l3 = ? "
+                        + "WHERE balance_code = ? AND unique_no = ?",
+                "DZTP170911C", "220g", "0.1mg", "手动触发", "每天",
+                new BigDecimal("200"), new BigDecimal("50"), new BigDecimal("10"),
+                "F002", "__TPJY_SWAP_F002__");
+    }
+
+    private void ensureF003() {
+        Long count = balanceMapper.selectCount(
+                new QueryWrapper<Balance>().eq("balance_code", "F003"));
+        if (count != null && count > 0) {
+            return;
+        }
+        Balance f3 = new Balance();
+        f3.setBalanceCode("F003");
+        f3.setDept("化学室");
+        f3.setUniqueNo("DZTP131209A");
+        f3.setRangeCount(1);
+        f3.setRange1("220g");
+        f3.setRange1Precision("0.1mg");
+        f3.setInternalCalib("手动触发");
+        f3.setCheckFreq("每天");
+        f3.setWeightBoxId(1L);
+        f3.setWeightL1(new BigDecimal("200"));
+        f3.setWeightL2(new BigDecimal("50"));
+        f3.setWeightL3(new BigDecimal("10"));
+        balanceMapper.insert(f3);
     }
 }

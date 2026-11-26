@@ -1,5 +1,6 @@
 server:
   port: 8080
+  address: 0.0.0.0
   servlet:
     session:
       tracking-modes: cookie   # 只用 cookie 追踪会话，禁用 URL 重写（避免 /;jsessionid= 导致 404）
@@ -53,3 +54,9 @@ app:
   numeric-ocr-max-frames: 320
   card-ocr-window-seconds: 75
   card-ocr-timeout-seconds: 150
+  speech-recognition-enabled: true
+  speech-python-path: ./.ocr-venv/Scripts/python.exe
+  speech-worker-path: ./scripts/local_speech_worker.py
+  speech-model-path: ./models/vosk-model-small-cn-0.22
+  speech-max-seconds: 30
+  speech-timeout-seconds: 90

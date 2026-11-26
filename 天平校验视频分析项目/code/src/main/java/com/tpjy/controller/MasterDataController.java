@@ -2,8 +2,10 @@ package com.tpjy.controller;
 
 import com.tpjy.entity.Balance;
 import com.tpjy.entity.RecordTemplate;
+import com.tpjy.entity.ScreenProfile;
 import com.tpjy.entity.WeightBox;
 import com.tpjy.service.MasterDataService;
+import com.tpjy.service.ScreenProfileService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,25 +32,36 @@ public class MasterDataController {
 
     @Resource
     private MasterDataService masterDataService;
+    @Resource
+    private ScreenProfileService screenProfileService;
 
     @GetMapping("")
     public String list(Model model) {
         List<Balance> balances = masterDataService.listBalances();
         List<WeightBox> boxes = masterDataService.listWeightBoxes();
+        List<ScreenProfile> screenProfiles = screenProfileService.listActive();
         Map<Long, String> boxNames = new LinkedHashMap<Long, String>();
+        Map<Long, String> profileNames = new LinkedHashMap<Long, String>();
         Map<Long, Long> boxUsage = new LinkedHashMap<Long, Long>();
         for (WeightBox box : boxes) {
             boxNames.put(box.getId(), box.getBoxNo());
             boxUsage.put(box.getId(), masterDataService.countBalancesUsingWeightBox(box.getId()));
         }
+        for (ScreenProfile profile : screenProfiles) {
+            profileNames.put(profile.getId(), profile.getDisplayName() + " V" + profile.getVersionNo());
+        }
         for (Balance balance : balances) {
             if (balance.getWeightBoxId() != null) {
                 balance.setWeightBoxNo(boxNames.get(balance.getWeightBoxId()));
+            }
+            if (balance.getScreenProfileId() != null) {
+                balance.setScreenProfileName(profileNames.get(balance.getScreenProfileId()));
             }
         }
         model.addAttribute("balances", balances);
         model.addAttribute("weightBoxes", boxes);
         model.addAttribute("weightBoxUsage", boxUsage);
+        model.addAttribute("screenProfiles", screenProfiles);
         List<RecordTemplate> templates = masterDataService.listTemplates();
         List<String> usedTemplateKeys = new ArrayList<String>();
         for (RecordTemplate template : templates) {
@@ -64,6 +77,7 @@ public class MasterDataController {
     public String editForm(@RequestParam("id") Long id, Model model) {
         model.addAttribute("balance", masterDataService.getBalance(id));
         model.addAttribute("weightBoxes", masterDataService.listWeightBoxes());
+        model.addAttribute("screenProfiles", screenProfileService.listActive());
         return "admin/masterdata-edit";
     }
 
@@ -76,6 +90,7 @@ public class MasterDataController {
                       @RequestParam(value = "range2", required = false) String range2,
                       @RequestParam(value = "range2Precision", required = false) String range2Precision,
                       @RequestParam(value = "weightBoxId", required = false) Long weightBoxId,
+                      @RequestParam(value = "screenProfileId", required = false) Long screenProfileId,
                       @RequestParam("weightL1") BigDecimal weightL1,
                       @RequestParam("weightL2") BigDecimal weightL2,
                       @RequestParam("weightL3") BigDecimal weightL3) {
@@ -89,6 +104,7 @@ public class MasterDataController {
         b.setRange2(blankToNull(range2));
         b.setRange2Precision(blankToNull(range2Precision));
         b.setWeightBoxId(weightBoxId);
+        b.setScreenProfileId(screenProfileId);
         b.setWeightL1(weightL1);
         b.setWeightL2(weightL2);
         b.setWeightL3(weightL3);
@@ -106,6 +122,7 @@ public class MasterDataController {
                        @RequestParam(value = "range2", required = false) String range2,
                        @RequestParam(value = "range2Precision", required = false) String range2Precision,
                        @RequestParam(value = "weightBoxId", required = false) Long weightBoxId,
+                       @RequestParam(value = "screenProfileId", required = false) Long screenProfileId,
                        @RequestParam("weightL1") BigDecimal weightL1,
                        @RequestParam("weightL2") BigDecimal weightL2,
                        @RequestParam("weightL3") BigDecimal weightL3) {
@@ -122,6 +139,7 @@ public class MasterDataController {
         b.setRange2(blankToNull(range2));
         b.setRange2Precision(blankToNull(range2Precision));
         b.setWeightBoxId(weightBoxId);
+        b.setScreenProfileId(screenProfileId);
         b.setWeightL1(weightL1);
         b.setWeightL2(weightL2);
         b.setWeightL3(weightL3);

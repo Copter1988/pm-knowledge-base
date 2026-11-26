@@ -30,6 +30,17 @@
                 <th>量程 / 精度</th><td colspan="3" th:text="${detail.rangeText ?: '-'}"></td>
             </tr>
             <tr>
+                <th>录制时间</th><td th:text="${detail.recordingTime ?: '-'}"></td>
+                <th>时间来源</th><td th:text="${detail.recordingTimeSource ?: '-'}"></td>
+            </tr>
+            <tr th:if="${detail.recordingTimeOriginal != null and detail.recordingTimeOriginal != detail.recordingTime}">
+                <th>原识别时间</th><td colspan="3" th:text="${detail.recordingTimeOriginal}"></td>
+            </tr>
+            <tr>
+                <th>屏幕型号配置</th><td th:text="${detail.screenProfileText ?: '-'}"></td>
+                <th>识别方式</th><td th:text="${detail.screenProfileSourceText ?: '-'}"></td>
+            </tr>
+            <tr>
                 <th>判定结论</th>
                 <td>
                     <span class="badge"

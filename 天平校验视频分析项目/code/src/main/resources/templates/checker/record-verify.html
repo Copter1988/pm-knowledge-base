@@ -30,9 +30,25 @@
                     <span class="muted" th:if="${result.checkerCardMatched == null}">未识别</span>
                 </td>
                 <th>校验日期</th><td th:text="${result.checkDate ?: '-'}"></td></tr>
+            <tr>
+                <th>录制时间</th>
+                <td th:text="${result.recordingTime ?: '-'}"></td>
+                <th>时间来源</th>
+                <td th:text="${result.recordingTimeSource ?: '-'}"></td>
+            </tr>
+            <tr>
+                <th>屏幕型号配置</th>
+                <td th:text="${result.screenProfileName == null ? '未绑定（通用 OCR）'
+                    : result.screenProfileName + (result.screenProfileVersion == null ? '' : ' v' + result.screenProfileVersion)}"></td>
+                <th>配置识别结果</th>
+                <td th:text="${result.screenProfileFallback == true ? '型号配置失败，已回退通用 OCR'
+                    : (result.screenProfileName == null ? '通用 OCR' : '已使用型号配置')}"></td>
+            </tr>
         </table>
 
         <video class="video" th:if="${videoUrl != null}" th:src="${videoUrl}" controls preload="metadata"></video>
+        <p class="notice" th:if="${result.recordingTimeWarning != null}"
+           th:text="${result.recordingTimeWarning}"></p>
 
         <div th:if="${!result.canCreateRecord()}">
             <p class="error" th:if="${result.blockingMessage != null}" th:text="${result.blockingMessage}"></p>
@@ -41,6 +57,14 @@
         </div>
 
         <form th:if="${result.canCreateRecord()}" th:action="@{/checker/record/submit}" method="post">
+            <p>
+                <label>录制时间（人声/文件名自动预填，可人工确认）：</label>
+                <input type="text" name="recordingTime" size="24"
+                       th:value="${result.recordingTime ?: ''}"
+                       placeholder="yyyy-MM-dd HH:mm:ss">
+                <span class="muted" th:if="${result.recordingTimeSource != null}"
+                      th:text="|来源：${result.recordingTimeSource}|"></span>
+            </p>
             <table class="grid">
                 <tr>
                     <th>清洁是否符合要求</th>

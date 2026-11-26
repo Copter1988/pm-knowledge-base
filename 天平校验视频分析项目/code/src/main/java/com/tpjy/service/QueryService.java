@@ -130,6 +130,24 @@ public class QueryService {
         d.setRecordId(record.getId());
         d.setRecordNo(record.getRecordNo());
         d.setCheckDate(TpjyUtils.formatDate(record.getCheckDate()));
+        d.setRecordingTime(formatSeconds(record.getRecordingTime()));
+        d.setRecordingTimeSource(record.getRecordingTimeSource());
+        d.setRecordingTimeRawText(record.getRecordingTimeRawText());
+        d.setRecordingTimeOriginal(formatSeconds(record.getRecordingTimeOriginal()));
+        d.setScreenProfileId(record.getScreenProfileId());
+        d.setScreenProfileKey(record.getScreenProfileKey());
+        d.setScreenProfileName(record.getScreenProfileName());
+        d.setScreenProfileVersion(record.getScreenProfileVersion());
+        d.setScreenProfileFallback(Integer.valueOf(1).equals(record.getScreenProfileFallback()));
+        if (record.getScreenProfileName() != null && !record.getScreenProfileName().trim().isEmpty()) {
+            d.setScreenProfileText(record.getScreenProfileName()
+                    + (record.getScreenProfileVersion() == null ? "" : " v" + record.getScreenProfileVersion()));
+            d.setScreenProfileSourceText(Integer.valueOf(1).equals(record.getScreenProfileFallback())
+                    ? "型号配置失败，已回退通用 OCR" : "按天平绑定型号配置识别");
+        } else {
+            d.setScreenProfileText("未绑定型号配置（通用 OCR）");
+            d.setScreenProfileSourceText("未使用型号配置");
+        }
         d.setPerson(record.getCheckerName());
         d.setReviewerName(record.getReviewerName());
         d.setStatus(record.getStatus());
@@ -286,5 +304,9 @@ public class QueryService {
 
     private static String nvl(String s) {
         return s == null ? "-" : s;
+    }
+
+    private static String formatSeconds(Date date) {
+        return date == null ? null : new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date);
     }
 }

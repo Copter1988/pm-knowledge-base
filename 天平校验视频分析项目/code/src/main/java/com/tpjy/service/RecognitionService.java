@@ -69,6 +69,12 @@ public class RecognitionService {
         result.setVideoNo(opt.getVideoNo());
         result.setOcrImpl(ocrService == null ? "未配置" : ocrService.name());
         result.setFrameInterval(intervalSeconds);
+        if (opt.getScreenProfile() != null) {
+            result.setScreenProfileId(opt.getScreenProfile().getId());
+            result.setScreenProfileKey(opt.getScreenProfile().getProfileKey());
+            result.setScreenProfileName(opt.getScreenProfile().getDisplayName());
+            result.setScreenProfileVersion(opt.getScreenProfile().getVersionNo());
+        }
         Date checkDate = opt.getCheckDate() != null
                 ? opt.getCheckDate()
                 : new Date(video == null ? System.currentTimeMillis() : video.lastModified());
@@ -87,6 +93,13 @@ public class RecognitionService {
             cardOcr = cardOcrService.recognize(frames, opt.getKnownBalanceCodes(),
                     opt.getPersonName(), opt);
             if (cardOcr != null && cardOcr.isAvailable()) {
+                if (opt.getScreenProfile() != null) {
+                    result.setScreenProfileFallback(cardOcr.isScreenProfileFallback());
+                    if (cardOcr.isScreenProfileFallback()) {
+                        result.addAlert("OCR_PROFILE_FALLBACK", "WARN",
+                                "屏幕型号配置识别失败，已回退通用 OCR，请人工核对示值", null);
+                    }
+                }
                 result.setCardOcrText(cardOcr.getRawText());
                 result.setExpectedCheckerCardCode(opt.getExpectedCheckerCardCode());
                 result.setCheckerCardCode(cardOcr.getCheckerCardCode());

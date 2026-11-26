@@ -3,9 +3,11 @@ package com.tpjy.controller;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.tpjy.entity.Balance;
 import com.tpjy.entity.RecordTemplate;
+import com.tpjy.entity.ScreenProfile;
 import com.tpjy.entity.WeightBox;
 import com.tpjy.mapper.BalanceMapper;
 import com.tpjy.mapper.RecordTemplateMapper;
+import com.tpjy.mapper.ScreenProfileMapper;
 import com.tpjy.mapper.WeightBoxMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,6 +42,8 @@ class MasterDataControllerTest {
     private WeightBoxMapper weightBoxMapper;
     @Autowired
     private RecordTemplateMapper templateMapper;
+    @Autowired
+    private ScreenProfileMapper screenProfileMapper;
 
     @Test
     @DisplayName("新增天平后列表可见")
@@ -132,6 +136,8 @@ class MasterDataControllerTest {
         box.setWeightL3(new BigDecimal("10"));
         box.setRemark("天平关联测试");
         weightBoxMapper.insert(box);
+        ScreenProfile profile = screenProfileMapper.selectOne(
+                new QueryWrapper<ScreenProfile>().eq("profile_key", "SARTORIUS_DARK_F003"));
 
         mvc.perform(post("/admin/masterdata/add")
                         .param("balanceCode", "F103")
@@ -140,6 +146,7 @@ class MasterDataControllerTest {
                         .param("range1", "220g")
                         .param("range1Precision", "0.1mg")
                         .param("weightBoxId", String.valueOf(box.getId()))
+                        .param("screenProfileId", String.valueOf(profile.getId()))
                         .param("weightL1", "200")
                         .param("weightL2", "50")
                         .param("weightL3", "10")
@@ -148,6 +155,7 @@ class MasterDataControllerTest {
 
         Balance loaded = balanceMapper.selectOne(new QueryWrapper<Balance>().eq("balance_code", "F103"));
         assertEquals(box.getId(), loaded.getWeightBoxId());
+        assertEquals(profile.getId(), loaded.getScreenProfileId());
         mvc.perform(get("/admin/masterdata")
                         .session((org.springframework.mock.web.MockHttpSession) admin))
                 .andExpect(status().isOk())
