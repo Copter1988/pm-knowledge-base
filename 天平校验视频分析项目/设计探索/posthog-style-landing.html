@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天平校验系统 · 让每一次校验都有视频为证</title>
+<meta name="description" content="天平校验视频分析系统：上传校验视频，自动识别人员、天平与 9 次稳定示值，按检定规则判定并生成可追溯记录。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+SC:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   天平校验系统 · 落地页
+   依据 D:\学习\软件项目管理\DESIGN.md
+   奶油画布 / 黄色单一主 CTA / IBM Plex Sans / 细线平面卡片
+   ============================================================ */
+
+:root {
+    --primary: #f7a501;
+    --primary-pressed: #dd9001;
+    --primary-active: #b17816;
+    --on-primary: #23251d;
+    --ink: #23251d;
+    --body: #4d4f46;
+    --charcoal: #33342d;
+    --mute: #6c6e63;
+    --ash: #9b9c92;
+    --stone: #b6b7af;
+    --hairline: #bfc1b7;
+    --hairline-soft: #dcdfd2;
+    --on-dark: #ffffff;
+    --canvas: #eeefe9;
+    --surface-soft: #e5e7e0;
+    --surface-card: #ffffff;
+    --surface-doc: #fcfcfa;
+    --surface-dark: #23251d;
+    --link-blue: #1d4ed8;
+    --link-teal: #1078a3;
+    --accent-blue-soft: #dceaf6;
+    --accent-red: #cd4239;
+    --accent-red-soft: #f7d6d3;
+    --accent-green: #2c8c66;
+    --accent-green-soft: #d9eddf;
+    --accent-purple: #7c44a6;
+    --accent-purple-soft: #e7d8ee;
+    --focus-ring: rgba(59, 130, 246, 0.5);
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-lg: 8px;
+    --r-full: 9999px;
+    --section: 80px;
+    --sans: "IBM Plex Sans", "IBM Plex Sans SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    --mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--body);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link-teal); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; }
+img, svg { display: block; }
+
+.sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+    position: absolute; left: 16px; top: -48px; z-index: 100;
+    background: var(--ink); color: var(--on-dark);
+    padding: 10px 16px; border-radius: var(--r-md);
+    font-size: 14px; font-weight: 700;
+    transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
+
+:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+}
+
+.container {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ---------- 通用：按钮 / 眉标 / 标题 ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.btn:hover { text-decoration: none; }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-primary:hover { background: var(--primary-pressed); }
+.btn-primary:active { background: var(--primary-active); }
+.btn-secondary { background: var(--surface-soft); color: var(--ink); border-color: transparent; }
+.btn-secondary:hover { background: #dbddd4; }
+.btn-tertiary {
+    height: auto; padding: 8px 12px;
+    background: transparent; color: var(--ink);
+    font-size: 14px; font-weight: 700;
+}
+.btn-tertiary:hover { background: var(--surface-soft); }
+
+.eyebrow {
+    display: inline-block;
+    margin: 0 0 18px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.section-head { max-width: 720px; margin-bottom: 40px; }
+.section-head h2 {
+    margin: 0 0 12px;
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.33;
+    letter-spacing: -0.2px;
+}
+.section-head p { margin: 0; font-size: 16px; line-height: 1.7; color: var(--body); }
+
+/* ---------- 顶部导航 ---------- */
+.site-nav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--canvas);
+    border-bottom: 1px solid var(--hairline-soft);
+}
+.nav-inner {
+    display: flex; align-items: center; gap: 32px;
+    height: 56px;
+}
+.brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--ink); text-decoration: none;
+    font-size: 16px; font-weight: 800; letter-spacing: -0.2px;
+    white-space: nowrap;
+}
+.brand:hover { text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; flex-shrink: 0; }
+.brand-tag {
+    padding: 2px 7px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    color: var(--mute);
+    font-size: 11px; font-weight: 700; letter-spacing: .08em;
+}
+.nav-links { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+.nav-links a {
+    display: inline-flex; align-items: center;
+    padding: 8px 12px; border-radius: var(--r-md);
+    color: var(--ink); font-size: 15px; font-weight: 600;
+    text-decoration: none;
+}
+.nav-links a:hover { background: var(--surface-soft); text-decoration: none; }
+.nav-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.nav-login { color: var(--ink); font-size: 15px; font-weight: 600; }
+.nav-cta { border-radius: var(--r-full); padding-left: 18px; padding-right: 18px; }
+.menu-btn {
+    display: none;
+    width: 40px; height: 40px;
+    align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--hairline);
+    border-radius: var(--r-md); color: var(--ink); cursor: pointer;
+}
+.menu-btn:hover { background: var(--surface-soft); }
+.mobile-menu {
+    display: none;
+    border-top: 1px solid var(--hairline-soft);
+    background: var(--canvas);
+    padding: 8px 24px 20px;
+}
+.mobile-menu a {
+    display: block;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--hairline-soft);
+    color: var(--ink); font-size: 16px; font-weight: 600;
+}
+.mobile-menu a:last-child { border-bottom: 0; }
+.mobile-menu.open { display: block; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 72px 0 64px; }
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 64px;
+    align-items: center;
+}
+.hero h1 {
+    margin: 0 0 22px;
+    color: var(--ink);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: -0.4px;
+}
+.hero h1 .accent-line { display: block; }
+.hero-sub {
+    max-width: 560px;
+    margin: 0 0 28px;
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--body);
+}
+.cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hero-note {
+    display: flex; align-items: center; gap: 7px;
+    margin: 22px 0 0;
+    color: var(--mute); font-size: 14px; font-weight: 500;
+}
+.hero-note svg { width: 15px; height: 15px; flex-shrink: 0; }
+.hero-meta {
+    margin: 0;
+    color: var(--mute);
+    font-size: 13px; font-weight: 500; letter-spacing: .02em;
+    line-height: 1.7;
+}
+.hero-bottom {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px;
+    margin-top: 28px; padding-top: 18px;
+    border-top: 1px solid var(--hairline-soft);
+}
+.hero-mascot {
+    width: 124px;
+    flex-shrink: 0;
+    margin-bottom: -24px;
+    transform: scaleX(-1);
+    pointer-events: none;
+}
+
+/* 产品卡片（hero 右侧） */
+.hero-visual { position: relative; }
+.product-card {
+    position: relative; z-index: 1;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 20px;
+}
+.product-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.product-title { color: var(--ink); font-size: 16px; font-weight: 700; letter-spacing: -0.1px; }
+.product-sub { margin-top: 4px; color: var(--mute); font-size: 12px; font-weight: 500; }
+.badge-promo {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px;
+    background: var(--accent-blue-soft);
+    border-radius: var(--r-full);
+    color: var(--link-blue);
+    font-size: 12px; font-weight: 600;
+    white-space: nowrap;
+}
+.badge-promo::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--link-blue);
+}
+
+.tab-strip {
+    display: flex; align-items: center; gap: 2px;
+    margin: 16px 0 14px;
+    padding: 4px;
+    background: var(--surface-soft);
+    border-radius: var(--r-md);
+}
+.tab {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: var(--r-sm);
+    color: var(--body);
+    font-size: 12px; font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+}
+.tab.active { background: var(--surface-card); color: var(--ink); }
+
+.video-mock {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-dark);
+    border-radius: var(--r-sm);
+    padding: 14px 16px 12px;
+    color: var(--on-dark);
+}
+.screen-top {
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--stone);
+    font-size: 10px; font-weight: 600; letter-spacing: .08em;
+}
+.screen-dot { display: inline-flex; align-items: center; gap: 5px; color: #9fd8b6; letter-spacing: 0; }
+.screen-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9fd8b6; }
+.reading {
+    margin: 18px 0 16px;
+    color: #fcfcfa;
+    font-family: var(--mono);
+    font-size: 40px; font-weight: 500; line-height: 1;
+    letter-spacing: 1px;
+    text-align: center;
+    white-space: nowrap;
+}
+.reading small { font-size: 18px; font-weight: 400; color: var(--stone); letter-spacing: 0; }
+.scan-box {
+    position: relative;
+    border: 1px dashed #9fd8b6;
+    border-radius: var(--r-sm);
+    padding: 9px 12px;
+    color: #cfe9d8;
+    font-size: 11px; font-weight: 600;
+    text-align: center;
+    letter-spacing: .04em;
+}
+.scan-box span { position: absolute; top: -8px; left: 10px; padding: 0 5px; background: var(--surface-dark); color: #9fd8b6; font-size: 9px; }
+.video-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px;
+    color: var(--stone);
+    font-size: 10px; font-weight: 500;
+    font-family: var(--mono);
+}
+.video-meta .ok { color: #9fd8b6; font-family: var(--sans); font-weight: 600; }
+
+.metric-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; margin-top: 12px;
+}
+.metric {
+    padding: 10px 12px;
+    background: var(--surface-soft);
+    border-radius: var(--r-sm);
+}
+.metric-label { color: var(--mute); font-size: 11px; font-weight: 500; }
+.metric-value { margin-top: 3px; color: var(--ink); font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+.metric-value small { font-size: 11px; font-weight: 500; color: var(--mute); }
+.metric-value.pass { color: var(--accent-green); }
+
+.mini-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 12px; }
+.mini-table th, .mini-table td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--hairline-soft);
+    text-align: left;
+    font-weight: 500;
+}
+.mini-table tr:last-child td { border-bottom: 0; }
+.mini-table th { color: var(--mute); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.mini-table td { color: var(--charcoal); font-family: var(--mono); font-size: 12px; }
+.mini-table td:last-child { text-align: right; }
+.tag-pass {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--accent-green-soft);
+    border-radius: var(--r-full);
+    color: var(--accent-green);
+    font-family: var(--sans); font-size: 11px; font-weight: 700;
+}
+.card-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--hairline-soft);
+    color: var(--mute); font-size: 11px; font-weight: 500;
+}
+.card-foot .dot { display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: var(--stone); vertical-align: 1px; }
+
+/* ---------- 适配条 ---------- */
+.fit-strip { padding: 0 0 56px; }
+.fit-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 16px 0;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    color: var(--mute);
+    font-size: 13px; font-weight: 500;
+}
+.fit-inner strong { color: var(--charcoal); font-weight: 600; }
+.fit-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+.fit-tag {
+    padding: 4px 10px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-full);
+    font-size: 12px; font-weight: 600; color: var(--body);
+}
+
+/* ---------- 功能卡片 ---------- */
+.features { padding: 0 0 var(--section); }
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+.feature-tile {
+    position: relative;
+    min-height: 210px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 20px;
+}
+.feature-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    color: var(--ink);
+    margin-bottom: 16px;
+}
+.feature-icon svg { width: 20px; height: 20px; }
+.feature-tile h3 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 18px; font-weight: 600; line-height: 1.56;
+}
+.feature-tile p { margin: 0; color: var(--body); font-size: 15px; line-height: 1.71; }
+.feature-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 16px;
+    color: var(--ink);
+    font-size: 13px; font-weight: 700;
+}
+.feature-link:hover { text-decoration: underline; }
+.tile-mascot {
+    position: absolute; right: 12px; bottom: 10px;
+    width: 62px; opacity: .95;
+    pointer-events: none;
+}
+
+/* ---------- 工作流 ---------- */
+.how { padding: 0 0 var(--section); }
+.how-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 64px;
+    align-items: start;
+}
+.steps { margin: 0; padding: 0; list-style: none; }
+.step {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 16px;
+    padding: 0 0 28px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--hairline-soft);
+}
+.step:last-child { margin-bottom: 0; border-bottom: 0; padding-bottom: 0; }
+.step-no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--ink); color: var(--on-dark);
+    font-family: var(--mono); font-size: 13px; font-weight: 500;
+}
+.step h3 { margin: 3px 0 6px; color: var(--ink); font-size: 18px; font-weight: 600; line-height: 1.5; }
+.step p { margin: 0; font-size: 15px; line-height: 1.71; color: var(--body); }
+
+.doc-card {
+    position: relative;
+    background: var(--surface-doc);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 24px;
+}
+.doc-eyebrow {
+    margin: 0 0 12px;
+    color: var(--mute);
+    font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+}
+.code-block {
+    margin: 0;
+    padding: 16px 20px;
+    background: var(--surface-dark);
+    border-radius: var(--r-md);
+    color: var(--on-dark);
+    font-family: var(--mono);
+    font-size: 13px; line-height: 1.6;
+    overflow-x: auto;
+}
+.code-block .tok-key { color: #9dc0e8; }
+.code-block .tok-str { color: #9fd8b6; }
+.code-block .tok-num { color: #d7b3ea; }
+.code-block .tok-punc { color: var(--stone); }
+.callout {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    color: var(--ink);
+    font-size: 14px; line-height: 1.6;
+}
+.callout-green { background: var(--accent-green-soft); }
+.callout strong { font-weight: 700; white-space: nowrap; }
+.doc-note { margin: 14px 0 0; color: var(--mute); font-size: 12px; line-height: 1.6; }
+
+/* ---------- 数据带 ---------- */
+.stats { padding: 0 0 var(--section); }
+.stats-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+}
+.stat {
+    padding: 28px 24px;
+    border-right: 1px solid var(--hairline);
+}
+.stat:first-child { padding-left: 0; }
+.stat:last-child { border-right: 0; }
+.stat-value {
+    color: var(--ink);
+    font-size: 32px; font-weight: 800; line-height: 1.2; letter-spacing: -0.6px;
+}
+.stat-value small { font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--mute); }
+.stat-label {
+    margin-top: 6px;
+    color: var(--mute);
+    font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* ---------- FAQ ---------- */
+.faq { padding: 0 0 var(--section); }
+.faq-grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 64px; }
+.faq-list { display: grid; gap: 12px; }
+.faq-item {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 0 20px;
+}
+.faq-item summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 0;
+    color: var(--ink);
+    font-size: 16px; font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+    content: "+";
+    color: var(--mute);
+    font-family: var(--mono);
+    font-size: 20px; font-weight: 400; line-height: 1;
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-item p { margin: 0; padding: 0 0 18px; color: var(--body); font-size: 15px; line-height: 1.71; }
+
+/* ---------- 结尾 CTA ---------- */
+.closing { padding: 0 0 var(--section); }
+.closing-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    padding: 44px 48px;
+}
+.closing-card h2 {
+    max-width: 620px;
+    margin: 0 0 12px;
+    color: var(--ink);
+    font-size: 24px; font-weight: 800; line-height: 1.33; letter-spacing: -0.2px;
+}
+.closing-card p { max-width: 560px; margin: 0 0 24px; font-size: 16px; line-height: 1.7; }
+.closing-mascot {
+    position: absolute; right: 48px; bottom: 8px;
+    width: 168px;
+    pointer-events: none;
+}
+.closing-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+    padding: 32px 24px 40px;
+    border-top: 1px solid var(--hairline);
+    color: var(--body);
+    font-size: 14px;
+}
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+.footer-col h4 {
+    margin: 0 0 12px;
+    color: var(--ink);
+    font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.footer-col a {
+    display: block;
+    padding: 5px 0;
+    color: var(--body);
+    font-size: 14px; font-weight: 500;
+}
+.footer-col a:hover { color: var(--ink); text-decoration: underline; }
+.footer-bottom {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    max-width: 1280px;
+    margin: 32px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline-soft);
+    color: var(--mute);
+    font-size: 12px; font-weight: 500;
+}
+.footer-brand { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; }
+.footer-brand svg { width: 24px; height: 24px; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1024px) {
+    .hero-grid, .how-grid, .faq-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero { padding-top: 56px; }
+    .hero-visual { max-width: 620px; width: 100%; margin: 0 auto; }
+    .peek-mascot { right: 12px; }
+    .feature-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--hairline); }
+    .stat:nth-child(3) { padding-left: 0; }
+}
+
+@media (max-width: 768px) {
+    .container { padding: 0 20px; }
+    .nav-inner { gap: 16px; }
+    .nav-links, .nav-login { display: none; }
+    .menu-btn { display: inline-flex; }
+    .hero h1 { font-size: 30px; line-height: 1.4; }
+    .hero-sub { font-size: 16px; }
+    .hero-mascot { width: 104px; margin-bottom: -12px; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feature-tile { min-height: 0; padding: 18px; }
+    .fit-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat { padding: 22px 20px; }
+    .stat:first-child, .stat:nth-child(3) { padding-left: 20px; }
+    .stat-value { font-size: 26px; }
+    .closing-card { padding: 32px 24px 150px; }
+    .closing-mascot { width: 132px; right: 16px; bottom: 10px; }
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-bottom { flex-direction: column; align-items: flex-start; }
+    :root { --section: 64px; }
+}
+
+@media (max-width: 480px) {
+    .hero h1 { font-size: 28px; }
+    .hero-mascot { display: none; }
+    .reading { font-size: 34px; }
+    .metric-grid { grid-template-columns: 1fr; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .stat { padding: 20px 0; border-right: 0; border-bottom: 1px solid var(--hairline); }
+    .stat:first-child, .stat:nth-child(3) { padding-left: 0; }
+    .stat:last-child { border-bottom: 0; }
+    .closing-actions .btn { width: 100%; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    :root { --section: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<!-- ======================= 顶部导航 ======================= -->
+<header class="site-nav">
+    <div class="container nav-inner">
+        <a class="brand" href="#top" aria-label="天平校验系统首页">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="16" cy="16" r="15" fill="#f1e2c7" stroke="#23251d" stroke-width="1.6"/>
+                <path d="M5 14 7 8l4 3 3-5 4 4 4-3 3 5 3-1-1 5z" fill="#6c6e63" stroke="#23251d" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M19 12c5 0 8 2.5 8 6s-3 6-8 6-8-2.5-8-6 3-6 8-6z" fill="#f1e2c7" stroke="#23251d" stroke-width="1.4"/>
+                <circle cx="22" cy="16" r="1.4" fill="#23251d"/>
+                <circle cx="26.4" cy="18.6" r="1.7" fill="#23251d"/>
+                <circle cx="17" cy="19" r="1.6" fill="#f7d6d3"/>
+            </svg>
+            <span>天平校验系统</span>
+            <span class="brand-tag">LIMS</span>
+        </a>
+
+        <nav class="nav-links" aria-label="主导航">
+            <a href="#features">功能</a>
+            <a href="#how">流程</a>
+            <a href="#rules">判定规则</a>
+            <a href="#faq">常见问题</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a class="nav-login" href="http://localhost:8080/login">登录</a>
+            <a class="btn btn-primary nav-cta" href="http://localhost:8080/login">进入系统</a>
+            <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="打开导航菜单">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#features">功能</a>
+        <a href="#how">流程</a>
+        <a href="#rules">判定规则</a>
+        <a href="#faq">常见问题</a>
+        <a href="http://localhost:8080/login">登录系统</a>
+    </div>
+</header>
+
+<main id="main">
+
+<!-- ======================= Hero ======================= -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow">Video-assisted calibration</p>
+            <h1>让每一次天平校验，<span class="accent-line">都有视频为证</span></h1>
+            <p class="hero-sub">
+                上传一段校验视频，系统自动识别人员卡、天平编号与 9 次稳定示值，
+                按检定规则完成判定，生成可追溯、可复核的电子记录。
+            </p>
+            <div class="cta-row">
+                <a class="btn btn-primary" href="http://localhost:8080/login">进入校验系统</a>
+                <a class="btn btn-secondary" href="#how">查看三步流程</a>
+            </div>
+            <p class="hero-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="10" width="16" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                </svg>
+                内网部署 · 视频与数据不出实验室
+            </p>
+            <div class="hero-bottom">
+                <p class="hero-meta">适配 METTLER TOLEDO / 赛多利斯 · 单量程 / 双量程 · 砝码盒 L1/L2/L3</p>
+                <svg class="hero-mascot" viewBox="0 0 260 220" aria-hidden="true">
+                    <ellipse cx="128" cy="204" rx="76" ry="10" fill="#dcdfd2"/>
+                    <path d="M24 172 14 148l22 1-8-22 22 8-4-23 19 13 2-25 17 17 9-26 12 20 16-17 5 21 20-8-3 21 22-2-10 20 22 4-16 18 20 10-19 13 16 16-24 2 8 19-23-7 1 21-19-10-5 20-17-14-10 17-13-16-14 14-7-19-17 11-6-19z" fill="#6c6e63" stroke="#23251d" stroke-width="2.6" stroke-linejoin="round"/>
+                    <ellipse cx="125" cy="150" rx="72" ry="50" fill="#f1e2c7" stroke="#23251d" stroke-width="2.6"/>
+                    <circle cx="183" cy="130" r="33" fill="#f1e2c7" stroke="#23251d" stroke-width="2.6"/>
+                    <path d="M206 121c17 2 27 10 27 19s-10 17-27 19" fill="#f1e2c7" stroke="#23251d" stroke-width="2.6" stroke-linejoin="round"/>
+                    <circle cx="229" cy="140" r="4.8" fill="#23251d"/>
+                    <circle cx="191" cy="121" r="3.8" fill="#23251d"/>
+                    <path d="M183 111c3-3 8-3 12 0" fill="none" stroke="#23251d" stroke-width="2.3" stroke-linecap="round"/>
+                    <circle cx="207" cy="141" r="5.5" fill="#f7d6d3"/>
+                    <circle cx="181" cy="100" r="10" fill="#f1e2c7" stroke="#23251d" stroke-width="2.3"/>
+                    <circle cx="181" cy="100" r="5" fill="#f7d6d3"/>
+                    <path d="M64 150c14-6 30-9 48-9s34 3 48 9v36c-30 12-66 12-96 0z" fill="#fcfcfa" stroke="#23251d" stroke-width="2.6" stroke-linejoin="round"/>
+                    <path d="m104 143 8 14 8-14" fill="none" stroke="#23251d" stroke-width="2.3" stroke-linejoin="round"/>
+                    <circle cx="118" cy="168" r="2.6" fill="#23251d"/>
+                    <circle cx="118" cy="182" r="2.6" fill="#23251d"/>
+                    <path d="M80 158c-10 6-16 14-18 24" fill="none" stroke="#23251d" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M158 158c9 5 14 12 16 20" fill="none" stroke="#23251d" stroke-width="2.6" stroke-linecap="round"/>
+                    <rect x="164" y="170" width="50" height="34" rx="4" fill="#f7a501" stroke="#23251d" stroke-width="2.6"/>
+                    <text x="189" y="192" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="#23251d">200 g</text>
+                    <ellipse cx="88" cy="202" rx="16" ry="9" fill="#d9c8a8" stroke="#23251d" stroke-width="2.4"/>
+                    <ellipse cx="136" cy="204" rx="16" ry="9" fill="#d9c8a8" stroke="#23251d" stroke-width="2.4"/>
+                    <path d="M232 82v12M226 88h12" stroke="#23251d" stroke-width="2.3" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="product-card" aria-label="校验记录界面预览">
+                <div class="product-head">
+                    <div>
+                        <div class="product-title">JY20261126-001</div>
+                        <div class="product-sub">F001 · METTLER TOLEDO XS205 · 09:42</div>
+                    </div>
+                    <span class="badge-promo">待复核</span>
+                </div>
+
+                <div class="tab-strip" role="tablist" aria-label="记录视图">
+                    <span class="tab active" role="tab" aria-selected="true">视频采集</span>
+                    <span class="tab" role="tab" aria-selected="false">数据判定</span>
+                    <span class="tab" role="tab" aria-selected="false">证书预览</span>
+                </div>
+
+                <div class="video-mock">
+                    <div class="screen-top">
+                        <span>SCREEN OCR · 天平屏显</span>
+                        <span class="screen-dot">稳定</span>
+                    </div>
+                    <div class="reading">200.0009 <small>g</small></div>
+                    <div class="scan-box"><span>识别区域</span>第 3 次示值 · 连续 1.6 s 未跳动</div>
+                    <div class="video-meta">
+                        <span>00:01:48 / 00:04:20</span>
+                        <span class="ok">OCR 置信度 95.0%</span>
+                    </div>
+                </div>
+
+                <div class="metric-grid">
+                    <div class="metric">
+                        <div class="metric-label">标称值</div>
+                        <div class="metric-value">200.0000 <small>g</small></div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">平均示值</div>
+                        <div class="metric-value">200.0009 <small>g</small></div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">示值误差</div>
+                        <div class="metric-value">+0.9 <small>mg</small></div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">判定</div>
+                        <div class="metric-value pass">合格</div>
+                    </div>
+                </div>
+
+                <table class="mini-table">
+                    <thead>
+                    <tr><th>次别</th><th>示值</th><th>结果</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td>L1-1</td><td>200.0009 g</td><td><span class="tag-pass">合格</span></td></tr>
+                    <tr><td>L1-2</td><td>200.0008 g</td><td><span class="tag-pass">合格</span></td></tr>
+                    <tr><td>L1-3</td><td>200.0009 g</td><td><span class="tag-pass">合格</span></td></tr>
+                    </tbody>
+                </table>
+
+                <div class="card-foot">
+                    <span><span class="dot"></span>本地 OCR · 272 帧 · 29.7 s</span>
+                    <span>JJG 1036</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================= 适配条 ======================= -->
+<div class="fit-strip">
+    <div class="container fit-inner">
+        <span><strong>为实验室现场而做</strong> · 不需要改造天平，不需要联网</span>
+        <div class="fit-tags">
+            <span class="fit-tag">MP4 / MOV / AVI</span>
+            <span class="fit-tag">单 / 双量程</span>
+            <span class="fit-tag">身份卡 + 天平卡</span>
+        </div>
+    </div>
+</div>
+
+<!-- ======================= 功能 ======================= -->
+<section class="features" id="features">
+    <div class="container">
+        <div class="section-head">
+            <p class="eyebrow">Why video</p>
+            <h2>把“凭经验”变成“有证据”</h2>
+            <p>从导入视频到生成证书，每一步都留下可回看的视频与数据轨迹。</p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-tile">
+                <span class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg>
+                </span>
+                <h3>视频全程留痕</h3>
+                <p>每段校验视频与 9 次读数一一对应，任意历史记录都能回到原视频核对。</p>
+                <a class="feature-link" href="#how">看看怎么用 <span aria-hidden="true">→</span></a>
+            </article>
+
+            <article class="feature-tile">
+                <span class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>
+                </span>
+                <h3>本地 OCR 识别</h3>
+                <p>只采用连续 1–2 秒不跳动的稳定值，自动排除待机零值与负值。</p>
+                <a class="feature-link" href="#rules">识别规则 <span aria-hidden="true">→</span></a>
+                <svg class="tile-mascot" viewBox="0 0 64 48" aria-hidden="true">
+                    <path d="M6 46 4 38l7 1-2-7 7 3-1-7 6 4 2-8 5 5 4-6 3 7 6-3-1 7 7 1-4 6 5 4-8 2 2 5-8-1z" fill="#6c6e63"/>
+                    <path d="M42 24c8 0 13 4 13 9s-5 9-13 9-13-4-13-9 5-9 13-9z" fill="#f1e2c7"/>
+                    <circle cx="47" cy="31" r="1.4" fill="#23251d"/>
+                    <circle cx="56" cy="34" r="2" fill="#23251d"/>
+                </svg>
+            </article>
+
+            <article class="feature-tile">
+                <span class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+                </span>
+                <h3>规则化判定</h3>
+                <p>按 L1 / L2 / L3 分组计算极差与允差，合格与不合格自动标注。</p>
+                <a class="feature-link" href="#rules">判定口径 <span aria-hidden="true">→</span></a>
+            </article>
+
+            <article class="feature-tile">
+                <span class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><rect x="9" y="13" width="6" height="5" rx="1"/><path d="M10.5 13v-1.5a1.5 1.5 0 0 1 3 0V13"/></svg>
+                </span>
+                <h3>复核与证书</h3>
+                <p>复核人确认后锁定记录，一键导出带签章的 PDF 归档。</p>
+                <a class="feature-link" href="#faq">复核机制 <span aria-hidden="true">→</span></a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ======================= 工作流 ======================= -->
+<section class="how" id="how">
+    <div class="container">
+        <div class="section-head">
+            <p class="eyebrow">How it works</p>
+            <h2>从视频到证书，只要三步</h2>
+            <p>检验人员只做两件事：传视频、对一遍数。其余交给系统。</p>
+        </div>
+
+        <div class="how-grid">
+            <ol class="steps">
+                <li class="step">
+                    <span class="step-no">01</span>
+                    <div>
+                        <h3>导入校验视频</h3>
+                        <p>选择天平、上传一段 MP4 / MOV 视频。系统自动抽帧并识别人员卡、天平编号与屏显示值，通常 30–120 秒完成。</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-no">02</span>
+                    <div>
+                        <h3>核对 9 次示值</h3>
+                        <p>读数自动预填，OCR 来源与置信度逐条标注。发现偏差可人工改值，原值与确认值都会写入留痕。</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-no">03</span>
+                    <div>
+                        <h3>提交复核，生成记录</h3>
+                        <p>确认清洁、水平与内部校正后提交；复核人确认即锁定，随时查询、回放视频并导出 PDF。</p>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="doc-card" id="rules">
+                <p class="doc-eyebrow">Record preview · 记录预览</p>
+                <pre class="code-block"><code><span class="tok-punc">{</span>
+  <span class="tok-key">"recordNo"</span><span class="tok-punc">:</span> <span class="tok-str">"JY20261126-001"</span><span class="tok-punc">,</span>
+  <span class="tok-key">"balance"</span><span class="tok-punc">:</span>  <span class="tok-str">"F001"</span><span class="tok-punc">,</span>
+  <span class="tok-key">"weights"</span><span class="tok-punc">:</span>  <span class="tok-punc">[</span><span class="tok-num">200.0000</span><span class="tok-punc">,</span> <span class="tok-num">50.0000</span><span class="tok-punc">,</span> <span class="tok-num">10.0000</span><span class="tok-punc">],</span>
+  <span class="tok-key">"readings"</span><span class="tok-punc">:</span> <span class="tok-punc">[</span><span class="tok-num">200.0009</span><span class="tok-punc">,</span> <span class="tok-num">200.0008</span><span class="tok-punc">,</span> <span class="tok-num">200.0009</span><span class="tok-punc">],</span>
+  <span class="tok-key">"verdict"</span><span class="tok-punc">:</span>  <span class="tok-str">"合格"</span>
+<span class="tok-punc">}</span></code></pre>
+                <div class="callout callout-green">
+                    <strong>✅ 判定通过</strong>
+                    <span>三次示值极差 0.1 mg，未超过允差 ±0.5 mg；记录已锁定并可导出。</span>
+                </div>
+                <p class="doc-note">提示：所有改值都会记录「原值 → 确认值」，复核人和审计都能看到完整链路。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================= 数据带 ======================= -->
+<section class="stats" aria-label="系统数据">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat">
+                <div class="stat-value">9 <small>次</small></div>
+                <div class="stat-label">每次校验的稳定示值</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">0.1 <small>mg</small></div>
+                <div class="stat-label">典型天平分度值</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">100<small>%</small></div>
+                <div class="stat-label">人工改值留痕</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">≤ 2 <small>min</small></div>
+                <div class="stat-label">单段视频识别耗时</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================= FAQ ======================= -->
+<section class="faq" id="faq">
+    <div class="container faq-grid">
+        <div class="section-head">
+            <p class="eyebrow">FAQ</p>
+            <h2>你可能想知道</h2>
+            <p>关于数据、识别与复核的几个常见问题。</p>
+        </div>
+
+        <div class="faq-list">
+            <details class="faq-item" open>
+                <summary>视频会上传到云端吗？</summary>
+                <p>不会。系统按内网部署运行，视频只保存在本机 <code>upload/</code> 目录，并按保留策略自动清理；识别过程全部在本地完成。</p>
+            </details>
+            <details class="faq-item">
+                <summary>OCR 识别错了怎么办？</summary>
+                <p>预填值只作为辅助。检验人员需对照视频逐条核对，可直接改值；系统会记录原值和确认值，复核人能看到完整留痕。</p>
+            </details>
+            <details class="faq-item">
+                <summary>复核后还能修改记录吗？</summary>
+                <p>复核确认后记录即锁定，不能直接修改。如需更正，由复核人员打回，检验人员重新核对后再次提交。</p>
+            </details>
+            <details class="faq-item">
+                <summary>支持哪些天平与视频格式？</summary>
+                <p>支持单量程与双量程电子天平，砝码盒按 L1 / L2 / L3 配置；视频支持 MP4、MOV、AVI、MKV 与 WebM。</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- ======================= 结尾 CTA ======================= -->
+<section class="closing">
+    <div class="container">
+        <div class="closing-card">
+            <p class="eyebrow">Start with a video</p>
+            <h2>下一次校验，从一段视频开始</h2>
+            <p>用可回放的证据，替代纸面记录。登录后即可创建你的第一条校验记录。</p>
+            <div class="closing-actions">
+                <a class="btn btn-primary" href="http://localhost:8080/login">进入校验系统</a>
+                <a class="btn btn-secondary" href="http://localhost:8080/checker/record/import">新建校验记录</a>
+            </div>
+
+            <!-- 完整刺猬插画 -->
+            <svg class="closing-mascot" viewBox="0 0 260 220" aria-hidden="true">
+                <ellipse cx="128" cy="204" rx="76" ry="10" fill="#dcdfd2"/>
+                <!-- 刺猬背刺 -->
+                <path d="M24 172 14 148l22 1-8-22 22 8-4-23 19 13 2-25 17 17 9-26 12 20 16-17 5 21 20-8-3 21 22-2-10 20 22 4-16 18 20 10-19 13 16 16-24 2 8 19-23-7 1 21-19-10-5 20-17-14-10 17-13-16-14 14-7-19-17 11-6-19z" fill="#6c6e63" stroke="#23251d" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- 身体与脸 -->
+                <ellipse cx="125" cy="150" rx="72" ry="50" fill="#f1e2c7" stroke="#23251d" stroke-width="2.6"/>
+                <circle cx="183" cy="130" r="33" fill="#f1e2c7" stroke="#23251d" stroke-width="2.6"/>
+                <path d="M206 121c17 2 27 10 27 19s-10 17-27 19" fill="#f1e2c7" stroke="#23251d" stroke-width="2.6" stroke-linejoin="round"/>
+                <circle cx="229" cy="140" r="4.8" fill="#23251d"/>
+                <circle cx="191" cy="121" r="3.8" fill="#23251d"/>
+                <path d="M183 111c3-3 8-3 12 0" fill="none" stroke="#23251d" stroke-width="2.3" stroke-linecap="round"/>
+                <circle cx="207" cy="141" r="5.5" fill="#f7d6d3"/>
+                <circle cx="181" cy="100" r="10" fill="#f1e2c7" stroke="#23251d" stroke-width="2.3"/>
+                <circle cx="181" cy="100" r="5" fill="#f7d6d3"/>
+                <!-- 白大褂 -->
+                <path d="M64 150c14-6 30-9 48-9s34 3 48 9v36c-30 12-66 12-96 0z" fill="#fcfcfa" stroke="#23251d" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="m104 143 8 14 8-14" fill="none" stroke="#23251d" stroke-width="2.3" stroke-linejoin="round"/>
+                <circle cx="118" cy="168" r="2.6" fill="#23251d"/>
+                <circle cx="118" cy="182" r="2.6" fill="#23251d"/>
+                <!-- 左臂 -->
+                <path d="M80 158c-10 6-16 14-18 24" fill="none" stroke="#23251d" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- 右臂 + 标准砝码 -->
+                <path d="M158 158c9 5 14 12 16 20" fill="none" stroke="#23251d" stroke-width="2.6" stroke-linecap="round"/>
+                <rect x="164" y="170" width="50" height="34" rx="4" fill="#f7a501" stroke="#23251d" stroke-width="2.6"/>
+                <text x="189" y="192" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="#23251d">200 g</text>
+                <!-- 脚 -->
+                <ellipse cx="88" cy="202" rx="16" ry="9" fill="#d9c8a8" stroke="#23251d" stroke-width="2.4"/>
+                <ellipse cx="136" cy="204" rx="16" ry="9" fill="#d9c8a8" stroke="#23251d" stroke-width="2.4"/>
+                <!-- 装饰 -->
+                <path d="M232 82v12M226 88h12" stroke="#23251d" stroke-width="2.3" stroke-linecap="round"/>
+                <path d="M42 96v10M37 101h10" stroke="#23251d" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<!-- ======================= Footer ======================= -->
+<footer class="site-footer">
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>产品</h4>
+            <a href="#features">视频识别</a>
+            <a href="#rules">判定规则</a>
+            <a href="#how">校验流程</a>
+        </div>
+        <div class="footer-col">
+            <h4>资源</h4>
+            <a href="../code/docs/使用说明.md">操作手册</a>
+            <a href="../code/docs/调试排查清单.md">调试排查</a>
+            <a href="../code/docs/接口说明.md">接口说明</a>
+        </div>
+        <div class="footer-col">
+            <h4>项目</h4>
+            <a href="../参考/项目介绍PPT摘要.md">项目介绍</a>
+            <a href="../管理文档">管理文档</a>
+            <a href="../成员乙-个人任务执行报告.md">执行报告</a>
+        </div>
+        <div class="footer-col">
+            <h4>关于</h4>
+            <a href="#faq">数据保留</a>
+            <a href="#faq">复核机制</a>
+            <a href="#faq">常见问题</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span class="footer-brand">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="16" cy="16" r="15" fill="#f1e2c7" stroke="#23251d" stroke-width="1.6"/>
+                <path d="M5 14 7 8l4 3 3-5 4 4 4-3 3 5 3-1-1 5z" fill="#6c6e63" stroke="#23251d" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M19 12c5 0 8 2.5 8 6s-3 6-8 6-8-2.5-8-6 3-6 8-6z" fill="#f1e2c7" stroke="#23251d" stroke-width="1.4"/>
+                <circle cx="22" cy="16" r="1.4" fill="#23251d"/>
+                <circle cx="26.4" cy="18.6" r="1.7" fill="#23251d"/>
+            </svg>
+            天平校验系统
+        </span>
+        <span>© 2026 天平校验视频分析项目 · 课程项目演示 · 依据 JJG 1036-2008</span>
+    </div>
+</footer>
+
+<script>
+    (function () {
+        var btn = document.getElementById('menuBtn');
+        var menu = document.getElementById('mobileMenu');
+        btn.addEventListener('click', function () {
+            var open = menu.classList.toggle('open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btn.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+        });
+        menu.addEventListener('click', function (e) {
+            if (e.target.tagName === 'A') {
+                menu.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    })();
+</script>
+</body>
+</html>
