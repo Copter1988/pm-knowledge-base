@@ -24,7 +24,7 @@
             <input type="hidden" name="id" th:if="${editing}" th:value="${profile.id}">
             <label>配置标识</label>
             <input type="text" name="profileKey" th:if="${!editing}"
-                   th:value="${profile.profileKey}" placeholder="例如 SARTORIUS_LIGHT_F001" required>
+                   th:value="${profile.profileKey}" placeholder="例如 SARTORIUS_LIGHT_F002" required>
             <input type="text" th:if="${editing}" th:value="${profile.profileKey}" disabled>
             <label>显示名称</label>
             <input type="text" name="displayName" th:value="${profile.displayName}" required>

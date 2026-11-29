@@ -114,6 +114,7 @@ public class CheckerController {
             recordingTimeService.apply(result, recording);
             result.setCheckDate(TpjyUtils.formatDate(recording.getDateTime() == null
                     ? stored.getStoredAt() : recording.getDateTime()));
+            result.checkSelectedBalance(balance.getBalanceCode());
             model.addAttribute("result", result);
             model.addAttribute("storedVideo", stored);
             String relative = stored.getRelativePath().replace('\\', '/');

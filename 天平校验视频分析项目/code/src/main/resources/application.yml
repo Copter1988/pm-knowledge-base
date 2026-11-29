@@ -45,7 +45,7 @@ app:
   video-keep-days: 7
   limit-rate: "0.0005"
   big-deviation-rate: "0.01"
-  pdf-font-path: /fonts/simhei.ttf
+  pdf-font-path: /fonts/NotoSansSC.ttf
   cli-output-dir: ./out
   card-ocr-enabled: true
   ocr-python-path: ./.ocr-venv/Scripts/python.exe

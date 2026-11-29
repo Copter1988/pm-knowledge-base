@@ -123,6 +123,7 @@ public class RecordController {
             recordingTimeService.apply(result, recording);
             result.setCheckDate(TpjyUtils.formatDate(recording.getDateTime() == null
                     ? stored.getStoredAt() : recording.getDateTime()));
+            result.checkSelectedBalance(balance.getBalanceCode());
             result.setReadings(prepareReadings(result.getReadings(), balance));
 
             session.setAttribute(S_RESULT, result);

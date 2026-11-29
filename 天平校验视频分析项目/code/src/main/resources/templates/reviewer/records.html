@@ -31,13 +31,15 @@
 
         <table class="grid" th:unless="${#lists.isEmpty(pageResult.list)}">
             <thead>
-            <tr><th>记录号</th><th>校验日期</th><th>天平</th><th>检验人员</th><th>结论</th><th>状态</th><th>曲线</th><th>导出</th></tr>
+            <tr><th>记录号</th><th>校验日期</th><th>录制时间</th><th>天平</th><th>屏幕配置</th><th>检验人员</th><th>结论</th><th>状态</th><th>曲线</th><th>导出</th></tr>
             </thead>
             <tbody>
             <tr th:each="r : ${pageResult.list}">
                 <td th:text="${r.recordNo}">-</td>
                 <td th:text="${r.checkDate == null ? '-' : #dates.format(r.checkDate, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td th:text="${r.recordingTime == null ? '-' : #dates.format(r.recordingTime, 'yyyy-MM-dd HH:mm')}">-</td>
                 <td th:text="${r.balanceCode ?: r.balanceId}">-</td>
+                <td th:text="${r.screenProfileName != null ? r.screenProfileName + (r.screenProfileVersion != null ? ' v' + r.screenProfileVersion : '') : '未绑定'}">-</td>
                 <td th:text="${r.checkerName ?: r.checkerId}">-</td>
                 <td>
                     <span class="badge ok" th:if="${r.result == 1}">合格</span>

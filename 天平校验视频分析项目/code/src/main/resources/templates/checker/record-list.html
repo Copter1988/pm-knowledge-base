@@ -25,18 +25,20 @@
 
         <table class="grid" th:unless="${#lists.isEmpty(records)}">
             <thead>
-            <tr><th>记录号</th><th>天平</th><th>状态</th><th>校验日期</th><th>操作</th></tr>
+            <tr><th>记录号</th><th>天平</th><th>屏幕配置</th><th>状态</th><th>校验日期</th><th>录制时间</th><th>操作</th></tr>
             </thead>
             <tbody>
             <tr th:each="r : ${records}">
                 <td th:text="${r.recordNo}">记录号</td>
                 <td th:text="${r.balanceCode ?: '-'}">-</td>
+                <td th:text="${r.screenProfileName != null ? r.screenProfileName + (r.screenProfileVersion != null ? ' v' + r.screenProfileVersion : '') : '未绑定'}">-</td>
                 <td>
                     <span class="badge"
                           th:classappend="${r.status == '待复核' ? 'info' : (r.status == '已打回' ? 'warn' : '')}"
                           th:text="${r.status}">状态</span>
                 </td>
                 <td th:text="${r.checkDate != null ? #dates.format(r.checkDate, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                <td th:text="${r.recordingTime == null ? '-' : #dates.format(r.recordingTime, 'yyyy-MM-dd HH:mm')}">-</td>
                 <td>
                     <form th:action="@{/checker/record/abandon}" method="post">
                         <input type="hidden" name="recordId" th:value="${r.id}">

@@ -189,41 +189,41 @@ public class DataInitializer implements CommandLineRunner {
             weightBoxMapper.insert(b2);
         }
         if (balanceMapper.selectCount(null) == 0) {
-            // 浅色塞托里斯：120g / 41g（0.1mg / 0.01mg）：100g、20g、2g
+            // 梅特勒彩色触摸屏：220g / 0.1mg：200g、50g、10g（与实拍视频 F001 一致）
             Balance f1 = new Balance();
             f1.setBalanceCode("F001");
             f1.setDept("化学室");
-            f1.setUniqueNo("SJS2605002");
-            f1.setRangeCount(2);
-            f1.setRange1("120g");
+            f1.setUniqueNo("DZTP170911C");
+            f1.setRangeCount(1);
+            f1.setRange1("220g");
             f1.setRange1Precision("0.1mg");
-            f1.setRange2("41g");
-            f1.setRange2Precision("0.01mg");
-            f1.setInternalCalib("自动触发");
+            f1.setInternalCalib("手动触发");
             f1.setCheckFreq("每天");
-            f1.setWeightBoxId(2L);
-            f1.setWeightL1(new BigDecimal("100"));
-            f1.setWeightL2(new BigDecimal("20"));
-            f1.setWeightL3(new BigDecimal("2"));
+            f1.setWeightBoxId(1L);
+            f1.setWeightL1(new BigDecimal("200"));
+            f1.setWeightL2(new BigDecimal("50"));
+            f1.setWeightL3(new BigDecimal("10"));
             balanceMapper.insert(f1);
-            // 梅特勒彩色触摸屏：220g / 0.1mg：200g、50g、10g
+            // 赛多利斯浅色 LCD：120g / 41g（0.1mg / 0.01mg）：100g、20g、2g（与实拍视频 F002 一致）
             Balance f2 = new Balance();
             f2.setBalanceCode("F002");
             f2.setDept("化学室");
-            f2.setUniqueNo("DZTP170911C");
-            f2.setRangeCount(1);
-            f2.setRange1("220g");
+            f2.setUniqueNo("SJS2605002");
+            f2.setRangeCount(2);
+            f2.setRange1("120g");
             f2.setRange1Precision("0.1mg");
-            f2.setInternalCalib("手动触发");
+            f2.setRange2("41g");
+            f2.setRange2Precision("0.01mg");
+            f2.setInternalCalib("自动触发");
             f2.setCheckFreq("每天");
-            f2.setWeightBoxId(1L);
-            f2.setWeightL1(new BigDecimal("200"));
-            f2.setWeightL2(new BigDecimal("50"));
-            f2.setWeightL3(new BigDecimal("10"));
+            f2.setWeightBoxId(2L);
+            f2.setWeightL1(new BigDecimal("100"));
+            f2.setWeightL2(new BigDecimal("20"));
+            f2.setWeightL3(new BigDecimal("2"));
             balanceMapper.insert(f2);
         }
         ensureF003();
-        migrateSwappedSeededBalances();
+        restoreDemoBalanceSeeds();
         log.info("已初始化天平主数据：F001、F002、F003");
     }
 
@@ -259,19 +259,53 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedScreenProfiles() {
-        Long lightId = ensureScreenProfile("SARTORIUS_LIGHT_F001", "塞托里斯浅色 LCD",
+        normalizeLegacyProfileKeys();
+
+        Long mettlerId = ensureScreenProfile("METTLER_COLOR_F001", "梅特勒彩色触摸屏",
+                "METTLER", "COLOR_TOUCH", "COLOR", 4);
+        Long lightId = ensureScreenProfile("SARTORIUS_LIGHT_F002", "赛多利斯浅色 LCD",
                 "SARTORIUS", "LCD_LIGHT", "LIGHT", 4);
-        Long mettlerId = ensureScreenProfile("METTLER_COLOR_F002", "梅特勒彩色触摸屏",
-                "METTLER", "COLOR_TOUCH", "COLOR", 1);
-        Long darkId = ensureScreenProfile("SARTORIUS_DARK_F003", "塞托里斯深色 LCD",
+        Long darkId = ensureScreenProfile("SARTORIUS_DARK_F003", "赛多利斯深色 LCD",
                 "SARTORIUS", "LCD_DARK", "INVERT", 4);
 
-        bindScreenProfile("F001", lightId);
-        bindScreenProfile("F002", mettlerId);
+        bindScreenProfile("F001", mettlerId);
+        bindScreenProfile("F002", lightId);
         bindScreenProfile("F003", darkId);
-        jdbcTemplate.update("UPDATE screen_profile SET active = 0, effective_to = CURRENT_TIMESTAMP "
-                + "WHERE profile_key IN (?, ?) AND active = 1",
-                "METTLER_COLOR_F001", "SARTORIUS_LIGHT_F002");
+    }
+
+    /**
+     * 旧种子把 F001/F002 的屏幕型号写反了，且显示名有错别字。
+     * 已有旧 key 时优先原地改名（保留管理员调整过的 ROI 等参数），新 key 已存在则只停用旧记录。
+     */
+    private void normalizeLegacyProfileKeys() {
+        renameSeedProfile("SARTORIUS_LIGHT_F001", "SARTORIUS_LIGHT_F002", "赛多利斯浅色 LCD");
+        renameSeedProfile("METTLER_COLOR_F002", "METTLER_COLOR_F001", "梅特勒彩色触摸屏");
+        jdbcTemplate.update("UPDATE screen_profile SET display_name = ?, expected_decimal_digits = ? "
+                        + "WHERE profile_key = ? AND remark LIKE '系统初始化配置%'",
+                "梅特勒彩色触摸屏", 4, "METTLER_COLOR_F001");
+        jdbcTemplate.update("UPDATE screen_profile SET display_name = ?, expected_decimal_digits = ? "
+                        + "WHERE profile_key = ? AND remark LIKE '系统初始化配置%'",
+                "赛多利斯浅色 LCD", 4, "SARTORIUS_LIGHT_F002");
+        jdbcTemplate.update("UPDATE screen_profile SET display_name = ? "
+                        + "WHERE profile_key = ? AND remark LIKE '系统初始化配置%'",
+                "赛多利斯深色 LCD", "SARTORIUS_DARK_F003");
+    }
+
+    private void renameSeedProfile(String oldKey, String newKey, String displayName) {
+        Integer oldCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM screen_profile WHERE profile_key = ?", Integer.class, oldKey);
+        if (oldCount == null || oldCount == 0) {
+            return;
+        }
+        Integer newCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM screen_profile WHERE profile_key = ?", Integer.class, newKey);
+        if (newCount == null || newCount == 0) {
+            jdbcTemplate.update("UPDATE screen_profile SET profile_key = ?, display_name = ? WHERE profile_key = ?",
+                    newKey, displayName, oldKey);
+        } else {
+            jdbcTemplate.update("UPDATE screen_profile SET active = 0, effective_to = CURRENT_TIMESTAMP "
+                    + "WHERE profile_key = ? AND active = 1", oldKey);
+        }
     }
 
     private Long ensureScreenProfile(String key, String displayName, String brand,
@@ -310,30 +344,24 @@ public class DataInitializer implements CommandLineRunner {
         }
         jdbcTemplate.update("UPDATE balance SET screen_profile_id = ? "
                         + "WHERE balance_code = ? AND (screen_profile_id IS NULL "
-                        + "OR screen_profile_id IN (SELECT id FROM screen_profile WHERE profile_key IN (?, ?)))",
-                screenProfileId, balanceCode, "METTLER_COLOR_F001", "SARTORIUS_LIGHT_F002");
+                        + "OR screen_profile_id IN (SELECT id FROM screen_profile WHERE profile_key IN (?, ?, ?, ?, ?)))",
+                screenProfileId, balanceCode,
+                "METTLER_COLOR_F001", "SARTORIUS_LIGHT_F002",
+                "SARTORIUS_LIGHT_F001", "METTLER_COLOR_F002", "SARTORIUS_DARK_F003");
     }
 
     /**
-     * 旧版本曾把 F001/F002 的屏幕型号对应反了。这里只迁移明确的旧种子值，
-     * 不覆盖管理员后来手工录入的其他设备。
+     * 有一段种子数据把 F001/F002 的量程、唯一号和砝码盒对调了，与仓库实拍视频相反。
+     * 这里只纠正“明确是旧种子值”的记录，不覆盖管理员后来手工维护的其它设备。
+     *
+     * <p>实拍视频：F001 = 梅特勒 220g（200/50/10g）；F002 = 赛多利斯 120g/41g（100/20/2g）。
      */
-    private void migrateSwappedSeededBalances() {
-        jdbcTemplate.update("UPDATE balance SET unique_no = ? "
-                        + "WHERE balance_code = ? AND unique_no = ?",
-                "__TPJY_SWAP_F001__", "F001", "DZTP170911C");
-        jdbcTemplate.update("UPDATE balance SET unique_no = ? "
-                        + "WHERE balance_code = ? AND unique_no = ?",
-                "__TPJY_SWAP_F002__", "F002", "SJS2605002");
+    private void restoreDemoBalanceSeeds() {
+        jdbcTemplate.update("UPDATE balance SET unique_no = ? WHERE balance_code = ? AND unique_no = ?",
+                "__RST_F001__", "F001", "SJS2605002");
+        jdbcTemplate.update("UPDATE balance SET unique_no = ? WHERE balance_code = ? AND unique_no = ?",
+                "__RST_F002__", "F002", "DZTP170911C");
 
-        jdbcTemplate.update("UPDATE balance SET unique_no = ?, range_count = 2, "
-                        + "range1 = ?, range1_precision = ?, range2 = ?, range2_precision = ?, "
-                        + "internal_calib = ?, check_freq = ?, weight_box_id = 2, "
-                        + "weight_l1 = ?, weight_l2 = ?, weight_l3 = ? "
-                        + "WHERE balance_code = ? AND unique_no = ?",
-                "SJS2605002", "120g", "0.1mg", "41g", "0.01mg",
-                "自动触发", "每天", new BigDecimal("100"), new BigDecimal("20"),
-                new BigDecimal("2"), "F001", "__TPJY_SWAP_F001__");
         jdbcTemplate.update("UPDATE balance SET unique_no = ?, range_count = 1, "
                         + "range1 = ?, range1_precision = ?, range2 = NULL, range2_precision = NULL, "
                         + "internal_calib = ?, check_freq = ?, weight_box_id = 1, "
@@ -341,7 +369,15 @@ public class DataInitializer implements CommandLineRunner {
                         + "WHERE balance_code = ? AND unique_no = ?",
                 "DZTP170911C", "220g", "0.1mg", "手动触发", "每天",
                 new BigDecimal("200"), new BigDecimal("50"), new BigDecimal("10"),
-                "F002", "__TPJY_SWAP_F002__");
+                "F001", "__RST_F001__");
+        jdbcTemplate.update("UPDATE balance SET unique_no = ?, range_count = 2, "
+                        + "range1 = ?, range1_precision = ?, range2 = ?, range2_precision = ?, "
+                        + "internal_calib = ?, check_freq = ?, weight_box_id = 2, "
+                        + "weight_l1 = ?, weight_l2 = ?, weight_l3 = ? "
+                        + "WHERE balance_code = ? AND unique_no = ?",
+                "SJS2605002", "120g", "0.1mg", "41g", "0.01mg", "自动触发", "每天",
+                new BigDecimal("100"), new BigDecimal("20"), new BigDecimal("2"),
+                "F002", "__RST_F002__");
     }
 
     private void ensureF003() {

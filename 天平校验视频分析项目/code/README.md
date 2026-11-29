@@ -2,7 +2,8 @@
 
 课程项目（第 1 组）。当前分支已合并成员甲的 4 个编码模块：
 视频导入与视觉识别、校验判定引擎、记录查询/曲线/PDF、留痕与审计。
-技术栈：Spring Boot 2.7 + Thymeleaf + MyBatis-Plus + MySQL 8 + ZXing + ffmpeg + Flying Saucer + RapidOCR（本地文字卡与数字示值 OCR）。
+技术栈：Spring Boot 2.7 + Thymeleaf + MyBatis-Plus + MySQL 8 + ZXing + ffmpeg + Flying Saucer + RapidOCR（本地文字卡与数字示值 OCR）+ Vosk（离线录制时间语音识别）。
+界面：按 `D:/学习/软件项目管理/DESIGN.md`（PostHog 风格）实现的奶油画布设计系统；IBM Plex Sans / Noto Sans SC / Source Code Pro 字体已自托管，PDF 内置 Noto Sans SC，不依赖外部 CDN。
 
 ## 环境要求
 
@@ -44,21 +45,24 @@ code/
     │   ├── TpjyApplication.java       # 启动类（@MapperScan）
     │   ├── common/                    # Result / 异常 / 常量 / 登录态
     │   ├── config/                    # 拦截器 / 配置 / 数据初始化
-    │   ├── entity/                    # 8 张现有实体（schema 共 9 张表）
+    │   ├── entity/                    # 10 张实体（schema 共 10 张表，含 screen_profile）
     │   ├── mapper/                    # MyBatis-Plus Mapper
     │   ├── service/                   # 判定、识别、查询、曲线、PDF、审计
     │   │   ├── frame/                 # ffmpeg 抽帧
     │   │   ├── qr/                    # ZXing 二维码识别
-    │   │   ├── ocr/                   # OCR 预留接口 + Noop 实现
+    │   │   ├── ocr/                   # RapidOCR / 本地文字卡与示值识别
+    │   │   ├── speech/                # Vosk 离线录制时间识别
     │   │   ├── audit/                 # 数据库/文件审计落地
     │   │   └── video/                 # 视频落盘与 7 天保留
     │   ├── cli/                       # 无界面识别与演示视频入口
-    │   └── controller/                # 登录、检验人员、复核人员控制器
+    │   └── controller/                # 登录、检验人员、复核人员、屏幕配置控制器
     └── resources/
         ├── application.yml
         ├── sql/schema.sql
+        ├── fonts/                     # PDF 中文字体 NotoSansSC.ttf
         ├── static/css/app.css
-        └── templates/                 # 登录、导入/核对、查询、曲线、PDF 模板
+        ├── static/fonts/              # 网页自托管字体（woff2）
+        └── templates/                 # 登录、导入/核对、查询、曲线、屏幕配置、错误页、PDF 模板
 ```
 
 ## 关键约定（编码前先定稿，见《代码落地实施方案》）
@@ -77,8 +81,11 @@ code/
 - ✅ 甲 1.3.8：五类审计 + 登录日志、审计双落地、视频 7 天自动清理与删除留痕
 - ✅ 乙 1.3.3 / 1.3.4：记录落库、改值留痕、提交、作废、复核确认、打回、批量确认
 - ✅ 乙 1.3.1 / 1.3.7：账号维护、校验员卡号、天平/砝码盒/记录模板维护
+- ✅ new_jia：离线语音录制时间、屏幕型号配置（含版本与回退）、模板字段去重、内网部署脚本
+- ✅ 2026-11-29 界面：按 DESIGN.md 重做登录、工作台、核对/结果/复核/查询/主数据/屏幕配置页，新增自定义错误页
+- ✅ 2026-11-29 收尾：统一 F001/F002 演示数据与三段视频；新增天平不一致阻断；查询列表补录制时间/屏幕配置；网页字体自托管；PDF 内置 Noto Sans SC
 - ✅ 三视频系统测试：video1 身份提前阻断，video2/video3 走通记录→复核→查询/曲线/PDF
-- 🟡 交付准备：并发 ≤5、干净环境性能复测、备份恢复、最终 UAT 和部署演练仍待完成
+- 🟡 交付准备：部署演练与回滚、备份/恢复演练、使用文档定稿与汇报视频（UAT 与并发 ≤5 已于 11-15 完成）
 
 `LocalCardOcrService` 调用本地 RapidOCR，同时识别文字身份卡和天平屏显；`OcrService` 仍保留为可替换扩展点。
 数字示值只有在连续至少 3 个采样点、跨度至少 2 秒且不跳动时才采用；待机零值、负值和过渡闪动会被排除，候选再按 `L1×3 → L2×3 → L3×3` 的称量顺序归组。
@@ -88,6 +95,27 @@ code/
 人工输入支持 `200.0008g` 或 `20000.8mg`：系统保留原屏数值/单位，换算为 g 后计算限度和判定。
 PDF 按记录表格式显示每次测量时间；趋势图为 L1/L2/L3 三个独立面板，纵轴默认放大到标称值 ±0.2%。
 当前 3 段实拍视频开头均包含天平卡和校验员卡。实测 video1 为 `F002 + JY002`，使用李一/JY001 登录时约 32 秒内提前阻断，不再继续示值识别；video2 为 `F001 + JY001`，正确匹配并自动预填 9/9，铭牌不可读时以数据库精度兜底；video3 为 `F002 + JY001`，正确匹配并识别 `g/mg` 混合显示。
+
+### 演示数据与视频对应（2026-11-29 统一）
+
+| 天平 | 设备 / 量程 | 砝码 L1/L2/L3 | 屏幕配置 | 对应视频 |
+|---|---|---|---|---|
+| F001 | METTLER TOLEDO 220 g / 0.1 mg | 200 / 50 / 10 g | 梅特勒彩色触摸屏 | video2 |
+| F002 | Sartorius 120 g/41 g（0.1/0.01 mg） | 100 / 20 / 2 g | 赛多利斯浅色 LCD | video1、video3 |
+| F003 | Sartorius 220 g / 0.1 mg | 200 / 50 / 10 g | 赛多利斯深色 LCD | —（扩展演示） |
+
+- 启动时 `DataInitializer` 会校正历史错误种子（只匹配明确旧值，不覆盖管理员手工维护的设备）。
+- **所选天平必须与视频内天平卡一致**：不一致会生成 `BALANCE_MISMATCH`，核对页显示“所选天平 F002 与视频内天平卡 F001 不一致”，不显示提交按钮、不落库。
+- 录制时间由人声/文件名/视频元数据依次推断，核对页可人工确认；识别不到时显示提示但不阻断。
+- 屏幕型号配置优先于通用 OCR；配置不适用时自动回退，并在自动提示中标记 `OCR_PROFILE_FALLBACK`。
+- 核对页、识别结果、复核详情和 PDF 均显示录制时间与屏幕配置；记录查询/我的记录/复核查询新增“录制时间”“屏幕配置”列。
+- 无权限/不存在的页面使用自定义错误页（404/500），不再显示 Spring Whitelabel 页面。
+
+### 界面与字体（2026-11-29）
+
+- 全局界面按 `D:/学习/软件项目管理/DESIGN.md` 重做：奶油画布、白色细线卡片、黄色单一主 CTA、手绘刺猬吉祥物。
+- 网页字体自托管于 `static/fonts/`：IBM Plex Sans（latin）、Noto Sans SC（中文）、Source Code Pro（等宽）；`/fonts/**` 已在登录拦截器中放行，内网离线可用。
+- PDF 中文字体内置 `src/main/resources/fonts/NotoSansSC.ttf`，`application.yml` 的 `pdf-font-path` 默认指向它，服务器无需安装字体。
 
 首次使用文字卡 OCR：
 
@@ -123,6 +151,7 @@ mvn -s mvn-settings.xml test
 
 2026-11-02 验证结果：Java **78 tests, 0 failures, 0 errors**；本地 OCR 解析/校验 **5 tests, OK**。
 2026-11-27 `new_jia` 新增需求验证结果：Java **89 tests, 0 failures, 0 errors**，1 项按既有条件跳过；真实 MySQL 已完成上传、语音时间、提交、复核和 PDF 导出验证。
+2026-11-29 界面与收尾适配验证：Java **91 tests, 0 failures, 0 errors**；真实上传验证 F001/video2、F002/video3 均 9/9 预填，F002/video2 触发天平不一致阻断；PDF 中文字体渲染正常。
 测试使用 H2 内存数据库启动完整 Spring 上下文，并实际调用上传接口、ffmpeg、QR 识别、查询、曲线和 PDF 下载；不依赖本机 MySQL 密码。
 
 详细交接、接口边界和验收注意点见 `docs/甲模块交付说明.md`。

@@ -85,8 +85,28 @@ public class RecognitionResult {
         return !hasAlert("PERSON_MISMATCH")
                 && !hasAlert("CHECKER_MISMATCH")
                 && !hasAlert("CHECKER_CARD_UNCONFIGURED")
+                && !hasAlert("BALANCE_MISMATCH")
                 && effectivePersonName != null && !effectivePersonName.trim().isEmpty()
                 && effectiveBalanceCode != null && !effectiveBalanceCode.trim().isEmpty();
+    }
+
+    /**
+     * 校验操作员所选天平与视频内天平卡是否一致。不一致时写入阻断告警，
+     * 避免记录挂到错误的天平上。
+     */
+    public void checkSelectedBalance(String selectedBalanceCode) {
+        if (selectedBalanceCode == null || selectedBalanceCode.trim().isEmpty()) {
+            return;
+        }
+        if (effectiveBalanceCode != null && !effectiveBalanceCode.trim().isEmpty()
+                && !selectedBalanceCode.trim().equalsIgnoreCase(effectiveBalanceCode.trim())) {
+            addAlert("BALANCE_MISMATCH", "ERROR",
+                    "视频内天平卡为 " + effectiveBalanceCode + "，与所选天平 "
+                            + selectedBalanceCode + " 不一致，请重新选择天平或更换视频", null);
+            setBlockingMessage("所选天平 " + selectedBalanceCode.trim()
+                    + " 与视频内天平卡 " + effectiveBalanceCode.trim()
+                    + " 不一致，不能建立校验记录。");
+        }
     }
 
     /** 9 次示值是否全部拿到（含人工补录）。 */
