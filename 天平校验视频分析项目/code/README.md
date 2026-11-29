@@ -11,6 +11,7 @@
 - MySQL 8.0（本地或内网）
 - ffmpeg（通过 `FFMPEG_PATH` 环境变量或自动发现，见 `application.yml`）
 - Python 3（用于本地文字卡与数字示值 OCR；未安装时只能人工补录）
+- Vosk 中文小模型（用于视频开头录制日期语音识别，模型位于 `models/`）
 
 ## 快速开始
 
@@ -96,6 +97,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-local-ocr.ps1
 
 OCR 依赖位于被 Git 忽略的 `.ocr-venv/`，模型和识别都在本机运行，不上传视频。
 
+首次使用录制时间语音识别：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-local-speech.ps1
+```
+
+时间来源合并优先使用人工确认、随后是人声识别、文件名、视频元数据。模型通常只
+识别出年月日，具体时分从 `VID_yyyyMMdd_HHmmss.mp4` 文件名补全；日期冲突或语音失败时
+页面会提示人工确认，记录详情和 PDF 均显示最终录制时间。
+
 环境检查：
 
 ```powershell
@@ -111,6 +122,7 @@ mvn -s mvn-settings.xml test
 ```
 
 2026-11-02 验证结果：Java **78 tests, 0 failures, 0 errors**；本地 OCR 解析/校验 **5 tests, OK**。
+2026-11-27 `new_jia` 新增需求验证结果：Java **89 tests, 0 failures, 0 errors**，1 项按既有条件跳过；真实 MySQL 已完成上传、语音时间、提交、复核和 PDF 导出验证。
 测试使用 H2 内存数据库启动完整 Spring 上下文，并实际调用上传接口、ffmpeg、QR 识别、查询、曲线和 PDF 下载；不依赖本机 MySQL 密码。
 
 详细交接、接口边界和验收注意点见 `docs/甲模块交付说明.md`。

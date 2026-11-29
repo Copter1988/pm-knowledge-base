@@ -84,9 +84,15 @@
                         </b>
                     </div>
                     <div><span>天平铭牌量程</span><b th:text="${result.nameplateRangeText ?: '未完整识别'}">-</b></div>
+                    <div><span>录制时间</span><b th:text="${result.recordingTime ?: '-'}">-</b></div>
+                    <div><span>时间来源</span><b th:text="${result.recordingTimeSource ?: '-'}">-</b></div>
+                    <div><span>屏幕型号配置</span><b th:text="${result.screenProfileName == null ? '未绑定（通用 OCR）' : result.screenProfileName + (result.screenProfileVersion == null ? '' : ' v' + result.screenProfileVersion)}">-</b></div>
+                    <div><span>配置识别结果</span><b th:text="${result.screenProfileFallback == true ? '型号配置失败，已回退通用 OCR' : (result.screenProfileName == null ? '通用 OCR' : '已使用型号配置')}">-</b></div>
                 </div>
             </section>
         </div>
+
+        <p class="notice warn" th:if="${result.recordingTimeWarning != null}" th:text="${result.recordingTimeWarning}"></p>
 
         <div class="card" th:if="${!result.canCreateRecord()}">
             <h2>存在阻断问题</h2>
@@ -102,6 +108,13 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                     </span>
                     <h3>称量前置条件</h3>
+                </div>
+                <div class="form-grid" style="margin-bottom:14px">
+                    <label>录制时间</label>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                        <input type="text" name="recordingTime" th:value="${result.recordingTime ?: ''}" placeholder="yyyy-MM-dd HH:mm:ss" style="max-width:260px">
+                        <span class="muted" th:if="${result.recordingTimeSource != null}" th:text="|来源：${result.recordingTimeSource}|"></span>
+                    </div>
                 </div>
                 <div class="condition-grid">
                     <div class="condition">

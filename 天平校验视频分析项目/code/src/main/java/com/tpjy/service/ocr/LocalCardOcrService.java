@@ -6,6 +6,7 @@ import com.tpjy.config.AppProps;
 import com.tpjy.dto.AutoReading;
 import com.tpjy.dto.CardOcrResult;
 import com.tpjy.dto.RecognizeOptions;
+import com.tpjy.entity.ScreenProfile;
 import com.tpjy.service.frame.Frame;
 
 import java.io.ByteArrayOutputStream;
@@ -95,6 +96,7 @@ public class LocalCardOcrService implements CardOcrService {
             screenRoi.put("width", 0.83);
             screenRoi.put("height", 0.13);
             request.put("screenRoi", screenRoi);
+            request.put("screenProfile", screenProfileJson(options.getScreenProfile(), roi, screenRoi));
             request.put("levels", levels(options));
 
             String json = mapper.writeValueAsString(request);
@@ -146,6 +148,9 @@ public class LocalCardOcrService implements CardOcrService {
         CardOcrResult result = new CardOcrResult();
         result.setAvailable(true);
         result.setMethod("RapidOCR-local");
+            result.setScreenProfileUsed(root.path("screenProfileUsed").asBoolean(false));
+            result.setScreenProfileFallback(root.path("screenProfileFallback").asBoolean(false));
+            result.setScreenProfileMessage(root.path("screenProfileMessage").asText(null));
         Map<String, Double> balanceScores = new LinkedHashMap<String, Double>();
         Map<String, RangeHit> rangeHits = new LinkedHashMap<String, RangeHit>();
         StringBuilder allText = new StringBuilder();
@@ -360,6 +365,40 @@ public class LocalCardOcrService implements CardOcrService {
             result.add(level);
         }
         return result;
+    }
+
+    private Map<String, Object> screenProfileJson(ScreenProfile profile,
+                                                  Map<String, Object> defaultReadingRoi,
+                                                  Map<String, Object> defaultScreenRoi) {
+        if (profile == null) {
+            return null;
+        }
+        Map<String, Object> value = new LinkedHashMap<String, Object>();
+        value.put("id", profile.getId());
+        value.put("key", profile.getProfileKey());
+        value.put("name", profile.getDisplayName());
+        value.put("versionNo", profile.getVersionNo());
+        value.put("preprocessMode", profile.getPreprocessMode());
+        value.put("expectedDecimalDigits", profile.getExpectedDecimalDigits());
+        value.put("allowMg", profile.getAllowMg());
+        value.put("stableSeconds", profile.getStableSeconds());
+        Map<String, Object> roi = profileRoi(profile);
+        value.put("readingRoi", roi == null ? defaultReadingRoi : roi);
+        value.put("screenRoi", roi == null ? defaultScreenRoi : roi);
+        return value;
+    }
+
+    private Map<String, Object> profileRoi(ScreenProfile profile) {
+        if (profile.getRoiX() == null || profile.getRoiY() == null
+                || profile.getRoiWidth() == null || profile.getRoiHeight() == null) {
+            return null;
+        }
+        Map<String, Object> roi = new LinkedHashMap<String, Object>();
+        roi.put("x", profile.getRoiX().doubleValue() / 100.0);
+        roi.put("y", profile.getRoiY().doubleValue() / 100.0);
+        roi.put("width", profile.getRoiWidth().doubleValue() / 100.0);
+        roi.put("height", profile.getRoiHeight().doubleValue() / 100.0);
+        return roi;
     }
 
     private List<Map<String, Object>> readingImages(List<Frame> frames) {

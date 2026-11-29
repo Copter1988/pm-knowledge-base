@@ -50,6 +50,12 @@
                     导入砝码重量
                 </button>
             </div>
+            <label>屏幕型号配置</label>
+            <select name="screenProfileId">
+                <option value="">未绑定</option>
+                <option th:each="profile : ${screenProfiles}" th:value="${profile.id}"
+                        th:text="${profile.displayName + ' V' + profile.versionNo + ' · ' + profile.profileKey}"></option>
+            </select>
             <label>砝码 L1 (g)</label>
             <input id="addWeightL1" type="text" name="weightL1" required>
             <label>砝码 L2 (g)</label>
@@ -72,7 +78,7 @@
         </div>
         <table class="grid">
             <thead>
-            <tr><th>编号</th><th>科室</th><th>量程</th><th>精度</th><th>砝码盒</th><th>L1/L2/L3 (g)</th><th>操作</th></tr>
+            <tr><th>编号</th><th>科室</th><th>量程</th><th>精度</th><th>砝码盒</th><th>屏幕配置</th><th>L1/L2/L3 (g)</th><th>操作</th></tr>
             </thead>
             <tbody>
             <tr th:each="b : ${balances}">
@@ -81,6 +87,7 @@
                 <td th:text="${b.range1 ?: '-'}">-</td>
                 <td th:text="${b.range1Precision ?: '-'}">-</td>
                 <td th:text="${b.weightBoxNo ?: '未关联'}">-</td>
+                <td th:text="${b.screenProfileName ?: '未绑定'}">-</td>
                 <td th:text="${b.weightL1} + ' / ' + ${b.weightL2} + ' / ' + ${b.weightL3}">-</td>
                 <td>
                     <a class="btn secondary sm" th:href="@{/admin/masterdata/edit(id=${b.id})}">编辑</a>
@@ -148,13 +155,15 @@
         <div class="notice">
             这里不是新增数据库字段，而是选择「记录详情和PDF中要额外显示的信息」。
             字段类型决定读取什么数据，显示名决定用户看到的中文名称。
+            已添加过的字段会在下拉框中标记“已添加”并禁止重复选择。
         </div>
         <form class="form-grid" th:action="@{/admin/masterdata/template/add}" method="post">
             <label>要显示的信息</label>
             <select name="fieldKey" required>
                 <option value="">请选择字段用途</option>
                 <option th:each="choice : ${templateFieldChoices}" th:value="${choice.key}"
-                        th:text="${choice.value}"></option>
+                        th:disabled="${#lists.contains(usedTemplateKeys, choice.key)}"
+                        th:text="${choice.value + (#lists.contains(usedTemplateKeys, choice.key) ? '（已添加）' : '')}"></option>
             </select>
             <label>显示名</label>
             <input type="text" name="fieldLabel" placeholder="例如 砝码盒编号" required>

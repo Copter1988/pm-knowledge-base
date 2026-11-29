@@ -34,6 +34,8 @@ public class Balance {
     private String checkFreq;
     /** 砝码盒 id（按盒管理，一盒一号）。 */
     private Long weightBoxId;
+    /** 当前使用的屏幕型号配置版本 id。 */
+    private Long screenProfileId;
     /** 测量砝码 L1/L2/L3 标称值（g），判定与曲线用。 */
     @TableField("weight_L1")
     private BigDecimal weightL1;
@@ -46,6 +48,8 @@ public class Balance {
     /** 非数据库字段：砝码盒编号，便于页面/导出直接展示。 */
     @TableField(exist = false)
     private String weightBoxNo;
+    @TableField(exist = false)
+    private String screenProfileName;
 
     public Long getId() {
         return id;
@@ -143,6 +147,14 @@ public class Balance {
         this.weightBoxId = weightBoxId;
     }
 
+    public Long getScreenProfileId() {
+        return screenProfileId;
+    }
+
+    public void setScreenProfileId(Long screenProfileId) {
+        this.screenProfileId = screenProfileId;
+    }
+
     public BigDecimal getWeightL1() {
         return weightL1;
     }
@@ -181,5 +193,13 @@ public class Balance {
 
     public void setWeightBoxNo(String weightBoxNo) {
         this.weightBoxNo = weightBoxNo;
+    }
+
+    public String getScreenProfileName() {
+        return screenProfileName;
+    }
+
+    public void setScreenProfileName(String screenProfileName) {
+        this.screenProfileName = screenProfileName;
     }
 }

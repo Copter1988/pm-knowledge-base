@@ -1,5 +1,6 @@
 package com.tpjy.dto;
 
+import com.tpjy.entity.ScreenProfile;
 import com.tpjy.util.TpjyUtils;
 
 import java.util.ArrayList;
@@ -48,6 +49,8 @@ public class RecognizeOptions {
     private String videoNo;
     /** 视频开始/校验日期，用于把帧秒数换算成测量年月日时分。 */
     private java.util.Date checkDate;
+    /** 当前天平绑定的屏幕型号配置。 */
+    private ScreenProfile screenProfile;
 
     public String getPersonName() {
         return personName;
@@ -296,5 +299,13 @@ public class RecognizeOptions {
 
     public void setCheckDate(java.util.Date checkDate) {
         this.checkDate = checkDate;
+    }
+
+    public ScreenProfile getScreenProfile() {
+        return screenProfile;
+    }
+
+    public void setScreenProfile(ScreenProfile screenProfile) {
+        this.screenProfile = screenProfile;
     }
 }

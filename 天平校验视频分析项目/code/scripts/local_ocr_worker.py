@@ -72,13 +72,20 @@ def crop_roi(image, roi):
                  max(0, x):min(width, x + w)]
 
 
-def prepare_for_recognition(image):
+def prepare_for_recognition(image, mode="GENERIC"):
     height, width = image.shape[:2]
     if height == 0 or width == 0:
         return image
     image = cv2.resize(image, (width * 3, height * 3),
                        interpolation=cv2.INTER_CUBIC)
-    return cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    mode = str(mode or "GENERIC").upper()
+    if mode == "LIGHT":
+        return cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
+    if mode == "INVERT":
+        inverted = cv2.bitwise_not(gray)
+        return cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(inverted)
+    return gray
 
 
 def parse_number(text):
@@ -283,10 +290,9 @@ def unit_from_text(text):
     return None
 
 
-def detect_unit(image, screen_roi, engine):
+def detect_unit(image, screen_roi, engine, preprocess_mode="GENERIC"):
     screen = crop_roi(image, screen_roi)
-    screen = cv2.resize(
-        screen, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+    screen = prepare_for_recognition(screen, preprocess_mode)
     with contextlib.redirect_stdout(sys.stderr):
         result, _ = engine(screen)
     units = []
@@ -304,7 +310,8 @@ def format_fixed(digits, decimal_count):
     return digits[:-decimal_count] + "." + digits[-decimal_count:]
 
 
-def find_stable_readings(reading_images, roi, screen_roi, levels, engine):
+def find_stable_readings(reading_images, roi, screen_roi, levels, engine,
+                         preprocess_mode="GENERIC"):
     if not levels:
         return [], []
     observations = []
@@ -314,7 +321,7 @@ def find_stable_readings(reading_images, roi, screen_roi, levels, engine):
         image = read_image(path) if path else None
         if image is None:
             continue
-        display = prepare_for_recognition(crop_roi(image, roi))
+        display = prepare_for_recognition(crop_roi(image, roi), preprocess_mode)
         with contextlib.redirect_stdout(sys.stderr):
             result, _ = engine(display, use_det=False, use_cls=False, use_rec=True)
         if not result:
@@ -348,7 +355,8 @@ def find_stable_readings(reading_images, roi, screen_roi, levels, engine):
             image = read_image(next(
                 item["path"] for item in reading_images
                 if int(item.get("second", -1)) == frame["second"]))
-            unit = detect_unit(image, screen_roi, engine) if image is not None else None
+            unit = (detect_unit(image, screen_roi, engine, preprocess_mode)
+                    if image is not None else None)
         if unit is None:
             unit = "g"
         units_by_level[level] = unit
@@ -397,6 +405,11 @@ def main():
     levels = request.get("levels") or []
     roi = request.get("readingRoi") or {}
     screen_roi = request.get("screenRoi") or {}
+    screen_profile = request.get("screenProfile") or {}
+    profile_key = screen_profile.get("key")
+    preprocess_mode = screen_profile.get("preprocessMode") or "GENERIC"
+    profile_reading_roi = screen_profile.get("readingRoi") or roi
+    profile_screen_roi = screen_profile.get("screenRoi") or screen_roi
     expected_checker = normalize_checker_code(request.get("expectedCheckerCardCode"))
     max_width = int(request.get("maxWidth") or 480)
 
@@ -435,11 +448,21 @@ def main():
     checker_code = detect_checker_card(card_frames)
     early_checker_mismatch = bool(
         expected_checker and checker_code and expected_checker != checker_code)
+    profile_fallback = False
     if early_checker_mismatch:
         readings, observations = [], []
     else:
+        profile_attempted = bool(profile_key)
         readings, observations = find_stable_readings(
-            reading_images, roi, screen_roi, levels, engine)
+            reading_images,
+            profile_reading_roi if profile_attempted else roi,
+            profile_screen_roi if profile_attempted else screen_roi,
+            levels, engine,
+            preprocess_mode if profile_attempted else "GENERIC")
+        if profile_attempted and not readings:
+            readings, observations = find_stable_readings(
+                reading_images, roi, screen_roi, levels, engine, "GENERIC")
+            profile_fallback = True
     observation_dump = [
         {
             "second": item["second"],
@@ -455,6 +478,13 @@ def main():
         "observations": observation_dump,
         "checkerCardCode": checker_code,
         "earlyCheckerMismatch": early_checker_mismatch,
+        "screenProfileUsed": bool(profile_key),
+        "screenProfileFallback": bool(profile_key and profile_fallback),
+        "screenProfileMessage": (
+            "型号配置识别失败，已回退通用 OCR"
+            if profile_key and profile_fallback
+            else ("已使用屏幕型号配置" if profile_key else None)
+        ),
     }, ensure_ascii=False)
     sys.stdout.write(payload)
     sys.stdout.write("\n")

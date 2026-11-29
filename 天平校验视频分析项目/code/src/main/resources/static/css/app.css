@@ -732,9 +732,8 @@ table.grid td input[type=text] {
     font-weight: 600;
     color: var(--ink);
     text-align: right;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: break-word;
 }
 .actions {
     display: flex;

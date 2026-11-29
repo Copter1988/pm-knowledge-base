@@ -94,6 +94,10 @@
                         </b>
                     </div>
                     <div><span>天平铭牌量程</span><b th:text="${result.nameplateRangeText ?: '按数据库主数据'}">-</b></div>
+                    <div><span>录制时间</span><b th:text="${result.recordingTime ?: '-'}">-</b></div>
+                    <div><span>时间来源</span><b th:text="${result.recordingTimeSource ?: '-'}">-</b></div>
+                    <div><span>屏幕型号配置</span><b th:text="${result.screenProfileName == null ? '未绑定（通用 OCR）' : result.screenProfileName + (result.screenProfileVersion == null ? '' : ' v' + result.screenProfileVersion)}">-</b></div>
+                    <div><span>配置识别结果</span><b th:text="${result.screenProfileFallback == true ? '型号配置失败，已回退通用 OCR' : (result.screenProfileName == null ? '通用 OCR' : '已使用型号配置')}">-</b></div>
                 </div>
                 <details class="ocr-details" th:if="${result.cardOcrText != null}">
                     <summary>原始文字卡 OCR 文本</summary>
@@ -101,6 +105,8 @@
                 </details>
             </section>
         </div>
+
+        <p class="notice warn" th:if="${result.recordingTimeWarning != null}" th:text="${result.recordingTimeWarning}"></p>
 
         <section class="card">
             <div class="card-head">

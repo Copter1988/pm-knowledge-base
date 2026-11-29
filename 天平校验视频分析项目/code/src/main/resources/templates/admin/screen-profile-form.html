@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('屏幕配置')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: topbar}"></nav>
+<div class="container">
+    <div class="page-head">
+        <div>
+            <p class="page-eyebrow">Screen profile · 屏幕配置</p>
+            <h1 class="page-title" th:text="${editing ? '发布屏幕配置新版本' : '新增屏幕配置'}">新增屏幕配置</h1>
+            <div class="page-sub">配置屏幕识别区域、预处理方式与稳定判断规则</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn secondary" th:href="@{/admin/screen-profiles}">返回配置列表</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="notice" th:if="${editing}">
+            保存后会保留旧版本，并生成新的版本号。已经绑定旧版本的天平不会自动切换。
+        </div>
+        <form class="form-grid" method="post"
+              th:action="${editing ? '/admin/screen-profiles/edit' : '/admin/screen-profiles/add'}">
+            <input type="hidden" name="id" th:if="${editing}" th:value="${profile.id}">
+            <label>配置标识</label>
+            <input type="text" name="profileKey" th:if="${!editing}"
+                   th:value="${profile.profileKey}" placeholder="例如 SARTORIUS_LIGHT_F001" required>
+            <input type="text" th:if="${editing}" th:value="${profile.profileKey}" disabled>
+            <label>显示名称</label>
+            <input type="text" name="displayName" th:value="${profile.displayName}" required>
+            <label>品牌</label>
+            <input type="text" name="brand" th:value="${profile.brand}" placeholder="例如 SARTORIUS">
+            <label>型号说明</label>
+            <input type="text" name="model" th:value="${profile.model}" placeholder="可填写设备型号或内部说明">
+            <label>屏幕区域 X (%)</label>
+            <input type="number" step="0.001" min="0" max="100" name="roiX" th:value="${profile.roiX}">
+            <label>屏幕区域 Y (%)</label>
+            <input type="number" step="0.001" min="0" max="100" name="roiY" th:value="${profile.roiY}">
+            <label>屏幕区域宽度 (%)</label>
+            <input type="number" step="0.001" min="0" max="100" name="roiWidth" th:value="${profile.roiWidth}">
+            <label>屏幕区域高度 (%)</label>
+            <input type="number" step="0.001" min="0" max="100" name="roiHeight" th:value="${profile.roiHeight}">
+            <label>预处理方式</label>
+            <select name="preprocessMode">
+                <option value="GENERIC" th:selected="${profile.preprocessMode == 'GENERIC'}">通用灰度</option>
+                <option value="LIGHT" th:selected="${profile.preprocessMode == 'LIGHT'}">浅色 LCD 增强</option>
+                <option value="INVERT" th:selected="${profile.preprocessMode == 'INVERT'}">深色 LCD 反色</option>
+                <option value="COLOR" th:selected="${profile.preprocessMode == 'COLOR'}">彩色触摸屏</option>
+            </select>
+            <label>预计小数位数</label>
+            <input type="number" min="0" max="8" name="expectedDecimalDigits" th:value="${profile.expectedDecimalDigits}">
+            <label>允许 mg 显示</label>
+            <select name="allowMg">
+                <option value="1" th:selected="${profile.allowMg == 1}">允许</option>
+                <option value="0" th:selected="${profile.allowMg == 0}">不允许</option>
+            </select>
+            <label>稳定判断方式</label>
+            <select name="stableMode">
+                <option value="AUTO" th:selected="${profile.stableMode == 'AUTO'}">自动</option>
+                <option value="TEXT" th:selected="${profile.stableMode == 'TEXT'}">数字连续稳定</option>
+                <option value="COLOR" th:selected="${profile.stableMode == 'COLOR'}">颜色/亮度变化</option>
+                <option value="BOTH" th:selected="${profile.stableMode == 'BOTH'}">数字 + 颜色</option>
+            </select>
+            <label>稳定持续时间（秒）</label>
+            <input type="number" min="1" max="10" name="stableSeconds" th:value="${profile.stableSeconds}">
+            <label>备注</label>
+            <input type="text" name="remark" th:value="${profile.remark}">
+            <div></div>
+            <button class="btn" type="submit" th:text="${editing ? '发布新版本' : '保存配置'}">保存配置</button>
+        </form>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

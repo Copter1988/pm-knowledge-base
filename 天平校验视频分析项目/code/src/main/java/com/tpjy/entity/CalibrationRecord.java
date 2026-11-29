@@ -17,6 +17,18 @@ public class CalibrationRecord {
     private Long balanceId;
     /** 校验日期 = 视频开始拍摄时间（分钟级）。 */
     private Date checkDate;
+    /** 最终采用的视频录制时间（精确到秒）。 */
+    private Date recordingTime;
+    private String recordingTimeSource;
+    private String recordingTimeRawText;
+    /** 人工确认前的原始录制时间。 */
+    private Date recordingTimeOriginal;
+    /** 识别时使用的屏幕配置快照，后续配置升级不改变历史记录。 */
+    private Long screenProfileId;
+    private String screenProfileKey;
+    private String screenProfileName;
+    private Integer screenProfileVersion;
+    private Integer screenProfileFallback;
     /** 清洁是否符合要求：1 是 / 0 否。 */
     private Integer cleanOk;
     /** 水平调节是否到位：1 是 / 0 否。 */
@@ -78,6 +90,78 @@ public class CalibrationRecord {
 
     public void setCheckDate(Date checkDate) {
         this.checkDate = checkDate;
+    }
+
+    public Date getRecordingTime() {
+        return recordingTime;
+    }
+
+    public void setRecordingTime(Date recordingTime) {
+        this.recordingTime = recordingTime;
+    }
+
+    public String getRecordingTimeSource() {
+        return recordingTimeSource;
+    }
+
+    public void setRecordingTimeSource(String recordingTimeSource) {
+        this.recordingTimeSource = recordingTimeSource;
+    }
+
+    public String getRecordingTimeRawText() {
+        return recordingTimeRawText;
+    }
+
+    public void setRecordingTimeRawText(String recordingTimeRawText) {
+        this.recordingTimeRawText = recordingTimeRawText;
+    }
+
+    public Date getRecordingTimeOriginal() {
+        return recordingTimeOriginal;
+    }
+
+    public void setRecordingTimeOriginal(Date recordingTimeOriginal) {
+        this.recordingTimeOriginal = recordingTimeOriginal;
+    }
+
+    public Long getScreenProfileId() {
+        return screenProfileId;
+    }
+
+    public void setScreenProfileId(Long screenProfileId) {
+        this.screenProfileId = screenProfileId;
+    }
+
+    public String getScreenProfileKey() {
+        return screenProfileKey;
+    }
+
+    public void setScreenProfileKey(String screenProfileKey) {
+        this.screenProfileKey = screenProfileKey;
+    }
+
+    public String getScreenProfileName() {
+        return screenProfileName;
+    }
+
+    public void setScreenProfileName(String screenProfileName) {
+        this.screenProfileName = screenProfileName;
+    }
+
+    public Integer getScreenProfileVersion() {
+        return screenProfileVersion;
+    }
+
+    public void setScreenProfileVersion(Integer screenProfileVersion) {
+        this.screenProfileVersion = screenProfileVersion;
+    }
+
+    public Integer getScreenProfileFallback() {
+        return screenProfileFallback;
+    }
+
+    public void setScreenProfileFallback(Integer screenProfileFallback) {
+        this.screenProfileFallback = screenProfileFallback;
     }
 
     public Integer getCleanOk() {

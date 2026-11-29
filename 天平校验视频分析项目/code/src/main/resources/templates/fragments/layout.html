@@ -47,6 +47,8 @@
                th:classappend="${#strings.startsWith(#request.getRequestURI(), '/admin/users')} ? 'active' : ''">账号维护</a>
             <a th:href="@{/admin/masterdata}"
                th:classappend="${#strings.startsWith(#request.getRequestURI(), '/admin/masterdata')} ? 'active' : ''">主数据维护</a>
+            <a th:href="@{/admin/screen-profiles}"
+               th:classappend="${#strings.startsWith(#request.getRequestURI(), '/admin/screen-profiles')} ? 'active' : ''">屏幕配置</a>
         </span>
     </div>
     <div class="nav-right">

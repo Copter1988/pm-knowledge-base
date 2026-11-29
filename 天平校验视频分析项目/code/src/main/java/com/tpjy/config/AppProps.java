@@ -47,6 +47,18 @@ public class AppProps {
     private int cardOcrWindowSeconds = 75;
     /** 本地 OCR 子进程超时秒数。 */
     private int cardOcrTimeoutSeconds = 150;
+    /** 是否启用本地视频录制时间语音识别。 */
+    private boolean speechRecognitionEnabled = true;
+    /** 本地语音识别使用的 Python 解释器。 */
+    private String speechPythonPath = "./.ocr-venv/Scripts/python.exe";
+    /** 本地语音 bridge 脚本。 */
+    private String speechWorkerPath = "./scripts/local_speech_worker.py";
+    /** Vosk 中文模型目录。 */
+    private String speechModelPath = "./models/vosk-model-small-cn-0.22";
+    /** 只分析视频开头多少秒。 */
+    private int speechMaxSeconds = 30;
+    /** 本地语音子进程超时秒数。 */
+    private int speechTimeoutSeconds = 90;
 
     /** 不依赖 Spring 的默认配置。 */
     public static AppProps defaults() {
@@ -195,5 +207,53 @@ public class AppProps {
 
     public void setCardOcrTimeoutSeconds(int cardOcrTimeoutSeconds) {
         this.cardOcrTimeoutSeconds = cardOcrTimeoutSeconds;
+    }
+
+    public boolean isSpeechRecognitionEnabled() {
+        return speechRecognitionEnabled;
+    }
+
+    public void setSpeechRecognitionEnabled(boolean speechRecognitionEnabled) {
+        this.speechRecognitionEnabled = speechRecognitionEnabled;
+    }
+
+    public String getSpeechPythonPath() {
+        return speechPythonPath;
+    }
+
+    public void setSpeechPythonPath(String speechPythonPath) {
+        this.speechPythonPath = speechPythonPath;
+    }
+
+    public String getSpeechWorkerPath() {
+        return speechWorkerPath;
+    }
+
+    public void setSpeechWorkerPath(String speechWorkerPath) {
+        this.speechWorkerPath = speechWorkerPath;
+    }
+
+    public String getSpeechModelPath() {
+        return speechModelPath;
+    }
+
+    public void setSpeechModelPath(String speechModelPath) {
+        this.speechModelPath = speechModelPath;
+    }
+
+    public int getSpeechMaxSeconds() {
+        return speechMaxSeconds;
+    }
+
+    public void setSpeechMaxSeconds(int speechMaxSeconds) {
+        this.speechMaxSeconds = speechMaxSeconds;
+    }
+
+    public int getSpeechTimeoutSeconds() {
+        return speechTimeoutSeconds;
+    }
+
+    public void setSpeechTimeoutSeconds(int speechTimeoutSeconds) {
+        this.speechTimeoutSeconds = speechTimeoutSeconds;
     }
 }

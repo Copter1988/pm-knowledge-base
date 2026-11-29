@@ -56,6 +56,11 @@
                 <div><span>砝码盒</span><b th:text="${detail.weightBoxNo ?: '-'}">-</b></div>
                 <div><span>量程 / 精度</span><b th:text="${detail.rangeText ?: '-'}">-</b></div>
                 <div><span>复核人员</span><b th:text="${detail.reviewerName ?: '-'}">-</b></div>
+                <div><span>录制时间</span><b th:text="${detail.recordingTime ?: '-'}">-</b></div>
+                <div><span>时间来源</span><b th:text="${detail.recordingTimeSource ?: '-'}">-</b></div>
+                <div><span>屏幕型号配置</span><b th:text="${detail.screenProfileText ?: '-'}">-</b></div>
+                <div><span>识别方式</span><b th:text="${detail.screenProfileSourceText ?: '-'}">-</b></div>
+                <div th:if="${detail.recordingTimeOriginal != null and detail.recordingTimeOriginal != detail.recordingTime}"><span>原识别时间</span><b th:text="${detail.recordingTimeOriginal}">-</b></div>
             </div>
         </section>
 

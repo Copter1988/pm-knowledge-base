@@ -13,6 +13,8 @@ import com.tpjy.service.ocr.CardOcrService;
 import com.tpjy.service.ocr.LocalCardOcrService;
 import com.tpjy.service.ocr.NoopOcrService;
 import com.tpjy.service.ocr.OcrService;
+import com.tpjy.service.speech.LocalSpeechRecognitionService;
+import com.tpjy.service.speech.RecordingTimeService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -44,6 +46,17 @@ public class ServiceConfig {
     @Bean
     public CardOcrService localCardOcrService(AppProps props, ObjectMapper objectMapper) {
         return new LocalCardOcrService(props, objectMapper);
+    }
+
+    @Bean
+    public LocalSpeechRecognitionService localSpeechRecognitionService(AppProps props,
+                                                                       ObjectMapper objectMapper) {
+        return new LocalSpeechRecognitionService(props, objectMapper);
+    }
+
+    @Bean
+    public RecordingTimeService recordingTimeService(LocalSpeechRecognitionService speechService) {
+        return new RecordingTimeService(speechService);
     }
 
     @Bean

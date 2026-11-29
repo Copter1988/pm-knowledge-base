@@ -62,6 +62,22 @@
         <td class="label">记录状态</td>
         <td th:text="${detail.status}">-</td>
     </tr>
+    <tr>
+        <td class="label">录制时间</td>
+        <td th:text="${detail.recordingTime}">-</td>
+        <td class="label">时间来源</td>
+        <td colspan="3" th:text="${detail.recordingTimeSource}">-</td>
+    </tr>
+    <tr th:if="${detail.recordingTimeOriginal != null and detail.recordingTimeOriginal != detail.recordingTime}">
+        <td class="label">原识别时间</td>
+        <td colspan="5" th:text="${detail.recordingTimeOriginal}">-</td>
+    </tr>
+    <tr>
+        <td class="label">屏幕型号配置</td>
+        <td th:text="${detail.screenProfileText}">-</td>
+        <td class="label">识别方式</td>
+        <td colspan="3" th:text="${detail.screenProfileSourceText}">-</td>
+    </tr>
 </table>
 
 <div class="sec">二、校验前置条件</div>

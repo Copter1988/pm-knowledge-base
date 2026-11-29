@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('屏幕型号配置')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: topbar}"></nav>
+<div class="container">
+    <div class="page-head">
+        <div>
+            <p class="page-eyebrow">Screen profiles · 屏幕配置</p>
+            <h1 class="page-title">屏幕型号配置</h1>
+            <div class="page-sub">按天平屏幕型号配置识别区域与稳定判断规则，不适用时自动回退通用 OCR</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn" th:href="@{/admin/screen-profiles/new}">＋ 新增屏幕配置</a>
+        </div>
+    </div>
+
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="notice success" th:if="${message}" th:text="${message}"></p>
+    <p class="notice">型号配置用于不同天平的屏幕预处理和稳定判断。系统先使用型号配置；配置不适用时自动回退通用 OCR，并提示校验人员。</p>
+
+    <section class="card">
+        <div class="card-head">
+            <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 9h10"/></svg>
+            </span>
+            <h3>当前生效配置</h3>
+            <span class="spacer"></span>
+            <span class="badge info" th:text="${#lists.size(activeProfiles)} + ' 项'">0 项</span>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(activeProfiles)}">
+            <svg th:replace="~{fragments/layout :: hedgehog-scene}"></svg>
+            <p>暂无生效配置</p>
+            <p class="muted">新增配置后，可在天平主数据里绑定到对应天平。</p>
+        </div>
+
+        <table class="grid" th:unless="${#lists.isEmpty(activeProfiles)}">
+            <thead>
+            <tr>
+                <th>配置名称</th><th>标识</th><th>品牌 / 型号</th><th>版本</th>
+                <th>屏幕区域</th><th>预处理</th><th>生效时间</th><th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${activeProfiles}">
+                <td th:text="${p.displayName}">-</td>
+                <td th:text="${p.profileKey}">-</td>
+                <td th:text="${(p.brand ?: '-') + ' / ' + (p.model ?: '-')}">-</td>
+                <td><span class="badge info" th:text="|V${p.versionNo}|">V1</span></td>
+                <td th:text="${p.roiX != null ? p.roiX + '%, ' + p.roiY + '%, ' + p.roiWidth + '% × ' + p.roiHeight + '%' : '全画面'}">-</td>
+                <td th:text="${p.preprocessMode}">-</td>
+                <td th:text="${p.effectiveFrom != null ? #dates.format(p.effectiveFrom, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                <td><a class="btn secondary sm" th:href="@{/admin/screen-profiles/edit(id=${p.id})}">发布新版本</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <h3>版本历史</h3>
+        </div>
+        <table class="grid">
+            <thead>
+            <tr><th>配置标识</th><th>名称</th><th>版本</th><th>状态</th><th>生效开始</th><th>生效结束</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${allProfiles}">
+                <td th:text="${p.profileKey}">-</td>
+                <td th:text="${p.displayName}">-</td>
+                <td th:text="|V${p.versionNo}|">V1</td>
+                <td>
+                    <span class="badge ok" th:if="${p.active == 1}">生效中</span>
+                    <span class="badge" th:if="${p.active != 1}">历史版本</span>
+                </td>
+                <td th:text="${p.effectiveFrom != null ? #dates.format(p.effectiveFrom, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                <td th:text="${p.effectiveTo != null ? #dates.format(p.effectiveTo, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

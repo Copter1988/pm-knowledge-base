@@ -100,11 +100,20 @@ public class PdfExportService {
         sb.append("<tr><th>科室</th><td>").append(e(d.getDept())).append("</td>");
         sb.append("<th>天平编号</th><td>").append(e(d.getBalanceCode())).append("</td>");
         sb.append("<th>天平唯一号</th><td>").append(e(d.getUniqueNo())).append("</td></tr>");
+        sb.append("<tr><th>屏幕型号配置</th><td>").append(e(d.getScreenProfileText())).append("</td>");
+        sb.append("<th>识别方式</th><td>").append(e(d.getScreenProfileSourceText())).append("</td>");
+        sb.append("<th>视频号</th><td>").append(e(d.getVideoNo())).append("</td></tr>");
         sb.append("<tr><th>Max / d</th><td colspan=\"3\">").append(e(d.getRangeText())).append("</td>");
         sb.append("<th>校验日期</th><td>").append(e(d.getCheckDate())).append("</td></tr>");
-        sb.append("<tr><th>记录号</th><td>").append(e(d.getRecordNo())).append("</td>");
-        sb.append("<th>视频号</th><td>").append(e(d.getVideoNo())).append("</td>");
+        sb.append("<tr><th>录制时间</th><td>").append(e(d.getRecordingTime())).append("</td>");
+        sb.append("<th>时间来源</th><td>").append(e(d.getRecordingTimeSource())).append("</td>");
         sb.append("<th>记录状态</th><td>").append(e(d.getStatus())).append("</td></tr>");
+        if (d.getRecordingTimeOriginal() != null
+                && !d.getRecordingTimeOriginal().equals(d.getRecordingTime())) {
+            sb.append("<tr><th>原识别时间</th><td colspan=\"5\">")
+                    .append(e(d.getRecordingTimeOriginal())).append("</td></tr>");
+        }
+        sb.append("<tr><th>记录号</th><td colspan=\"5\">").append(e(d.getRecordNo())).append("</td></tr>");
         sb.append("<tr><th>清洁</th><td>").append(e(d.getCleanText())).append("</td>");
         sb.append("<th>水平调节</th><td>").append(e(d.getLevelText())).append("</td>");
         sb.append("<th>内部校正是否通过</th><td>").append(e(d.getInternalCalibOk())).append("</td></tr>");

@@ -14,10 +14,13 @@ import com.tpjy.entity.Balance;
 import com.tpjy.entity.CalibrationRecord;
 import com.tpjy.mapper.BalanceMapper;
 import com.tpjy.mapper.CalibrationRecordMapper;
+import com.tpjy.mapper.ScreenProfileMapper;
 import com.tpjy.service.JudgeService;
 import com.tpjy.service.RecognitionService;
 import com.tpjy.service.RecordService;
 import com.tpjy.service.video.VideoStorageService;
+import com.tpjy.service.speech.RecordingTimeService;
+import com.tpjy.dto.RecordingTimeResult;
 import com.tpjy.util.TpjyUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -64,7 +67,11 @@ public class RecordController {
     @Resource
     private CalibrationRecordMapper recordMapper;
     @Resource
+    private ScreenProfileMapper screenProfileMapper;
+    @Resource
     private AppProps props;
+    @Resource
+    private RecordingTimeService recordingTimeService;
 
     @GetMapping("/import")
     public String importPage(Model model) {
@@ -85,12 +92,18 @@ public class RecordController {
             }
             LoginUser user = (LoginUser) session.getAttribute(Constants.SESSION_USER);
             StoredVideoInfo stored = videoStorageService.store(video);
+            RecordingTimeResult recording = recordingTimeService.resolve(
+                    stored.getFile(), stored.getOriginalName(), stored.getStoredAt());
 
             RecognizeOptions opt = new RecognizeOptions();
             opt.setPersonName(user == null ? null : user.getRealName());
             opt.setExpectedCheckerCardCode(user == null ? null : user.getCardCode());
             opt.setBalanceCode(balance.getBalanceCode());
-            opt.setCheckDate(stored.getStoredAt());
+            if (balance.getScreenProfileId() != null) {
+                opt.setScreenProfile(screenProfileMapper.selectById(balance.getScreenProfileId()));
+            }
+            opt.setCheckDate(recording.getDateTime() == null
+                    ? stored.getStoredAt() : recording.getDateTime());
             opt.setKnownBalanceCodes(balanceCodes());
             opt.setWeights(weightsOf(balance));
             BigDecimal range1 = capacityGrams(balance.getRange1());
@@ -107,7 +120,9 @@ public class RecordController {
             opt.setFrameOutputDir(new File(props.getFrameDir(), "record-" + System.currentTimeMillis()));
 
             RecognitionResult result = recognitionService.recognize(stored.getFile(), opt);
-            result.setCheckDate(TpjyUtils.formatDate(stored.getStoredAt()));
+            recordingTimeService.apply(result, recording);
+            result.setCheckDate(TpjyUtils.formatDate(recording.getDateTime() == null
+                    ? stored.getStoredAt() : recording.getDateTime()));
             result.setReadings(prepareReadings(result.getReadings(), balance));
 
             session.setAttribute(S_RESULT, result);
@@ -126,6 +141,7 @@ public class RecordController {
     @PostMapping("/submit")
     public String submit(@RequestParam(value = "v", required = false) String[] values,
                          @RequestParam(value = "mt", required = false) String[] measureTimes,
+                         @RequestParam(value = "recordingTime", required = false) String recordingTime,
                          @RequestParam(value = "cleanOk", required = false) Integer cleanOk,
                          @RequestParam(value = "levelOk", required = false) Integer levelOk,
                          @RequestParam(value = "calibOk", required = false) String calibOk,
@@ -138,6 +154,11 @@ public class RecordController {
         try {
             if (result == null || video == null || balanceId == null) {
                 throw new BizException("核对信息已失效，请重新导入视频");
+            }
+            if (recordingTime != null && !recordingTime.trim().isEmpty()
+                    && !recordingTime.trim().equals(result.getRecordingTime())) {
+                result.setRecordingTime(recordingTime.trim());
+                result.setRecordingTimeSource("人工确认");
             }
             List<RecognizedReading> readings = buildReadings(values, measureTimes, result);
             recordService.createRecord(result, video, balanceId, user,

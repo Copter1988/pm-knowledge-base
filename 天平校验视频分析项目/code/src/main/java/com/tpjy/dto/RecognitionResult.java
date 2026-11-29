@@ -11,6 +11,15 @@ public class RecognitionResult {
     private String videoNo;
     /** 校验日期（= 视频开始拍摄时间，分钟级），yyyy-MM-dd HH:mm。 */
     private String checkDate;
+    /** 录制时间：最终确认的 yyyy-MM-dd HH:mm:ss。 */
+    private String recordingTime;
+    /** 录制时间来源，如人声识别、文件名、人工确认。 */
+    private String recordingTimeSource;
+    /** 本地语音模型原始文字，便于追溯。 */
+    private String recordingTimeRawText;
+    /** 人工确认前的原始时间。 */
+    private String recordingTimeOriginal;
+    private String recordingTimeWarning;
     /** 视频里识别到的人员（人员卡 PERSON:姓名）。 */
     private String personFromQr;
     /** 视频里识别到的天平编号（天平卡 BALANCE:编号）。 */
@@ -41,6 +50,12 @@ public class RecognitionResult {
     private int frameInterval = 1;
     /** 实际使用的 OCR 实现名。 */
     private String ocrImpl;
+    /** 当前屏幕配置快照。 */
+    private Long screenProfileId;
+    private String screenProfileKey;
+    private String screenProfileName;
+    private Integer screenProfileVersion;
+    private Boolean screenProfileFallback;
     /** 识别耗时（毫秒），用于核对 NFR-001「单视频 ≤ 2 分钟」。 */
     private long elapsedMillis;
     /** 四类自动提示。 */
@@ -109,6 +124,46 @@ public class RecognitionResult {
 
     public void setCheckDate(String checkDate) {
         this.checkDate = checkDate;
+    }
+
+    public String getRecordingTime() {
+        return recordingTime;
+    }
+
+    public void setRecordingTime(String recordingTime) {
+        this.recordingTime = recordingTime;
+    }
+
+    public String getRecordingTimeSource() {
+        return recordingTimeSource;
+    }
+
+    public void setRecordingTimeSource(String recordingTimeSource) {
+        this.recordingTimeSource = recordingTimeSource;
+    }
+
+    public String getRecordingTimeRawText() {
+        return recordingTimeRawText;
+    }
+
+    public void setRecordingTimeRawText(String recordingTimeRawText) {
+        this.recordingTimeRawText = recordingTimeRawText;
+    }
+
+    public String getRecordingTimeOriginal() {
+        return recordingTimeOriginal;
+    }
+
+    public void setRecordingTimeOriginal(String recordingTimeOriginal) {
+        this.recordingTimeOriginal = recordingTimeOriginal;
+    }
+
+    public String getRecordingTimeWarning() {
+        return recordingTimeWarning;
+    }
+
+    public void setRecordingTimeWarning(String recordingTimeWarning) {
+        this.recordingTimeWarning = recordingTimeWarning;
     }
 
     public String getPersonFromQr() {
@@ -229,6 +284,46 @@ public class RecognitionResult {
 
     public void setOcrImpl(String ocrImpl) {
         this.ocrImpl = ocrImpl;
+    }
+
+    public Long getScreenProfileId() {
+        return screenProfileId;
+    }
+
+    public void setScreenProfileId(Long screenProfileId) {
+        this.screenProfileId = screenProfileId;
+    }
+
+    public String getScreenProfileKey() {
+        return screenProfileKey;
+    }
+
+    public void setScreenProfileKey(String screenProfileKey) {
+        this.screenProfileKey = screenProfileKey;
+    }
+
+    public String getScreenProfileName() {
+        return screenProfileName;
+    }
+
+    public void setScreenProfileName(String screenProfileName) {
+        this.screenProfileName = screenProfileName;
+    }
+
+    public Integer getScreenProfileVersion() {
+        return screenProfileVersion;
+    }
+
+    public void setScreenProfileVersion(Integer screenProfileVersion) {
+        this.screenProfileVersion = screenProfileVersion;
+    }
+
+    public Boolean getScreenProfileFallback() {
+        return screenProfileFallback;
+    }
+
+    public void setScreenProfileFallback(Boolean screenProfileFallback) {
+        this.screenProfileFallback = screenProfileFallback;
     }
 
     public long getElapsedMillis() {
