@@ -125,7 +125,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-local-ocr.ps1
 
 OCR 依赖位于被 Git 忽略的 `.ocr-venv/`，模型和识别都在本机运行，不上传视频。
 
-首次使用录制时间语音识别：
+部署时安装录制时间语音识别（本地 Vosk，模型随项目复制）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup-local-speech.ps1
