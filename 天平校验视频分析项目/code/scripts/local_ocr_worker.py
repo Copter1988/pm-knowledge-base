@@ -276,7 +276,26 @@ def assign_levels(segments, levels):
             assigned[previous_slot] = segments[index - 1]
         slot = previous_slot
         index -= 1
-    return [(assigned.get(slot), pattern[slot]) for slot in range(best_slot)]
+    sequence = [(assigned.get(slot), pattern[slot]) for slot in range(9)]
+
+    # 如果 L1 完全未识别，严格顺序 DP 会无法进入 L2/L3。按标称值独立归组，
+    # 保留已经识别出的后续量程，避免把有效示值全部丢掉。
+    by_level = defaultdict(list)
+    for segment in segments:
+        candidate = closest_candidate(segment["number"], levels)
+        if candidate is not None:
+            by_level[candidate["level"]].append(segment)
+    grouped = [None] * 9
+    for level in set(pattern):
+        slots = [i for i, value in enumerate(pattern) if value == level]
+        candidates = sorted(by_level.get(level, []), key=lambda item: item["second"])
+        for slot, segment in zip(slots, candidates[:3]):
+            grouped[slot] = segment
+    grouped_result = [(grouped[i], pattern[i]) for i in range(9)]
+
+    sequence_count = sum(1 for segment, _ in sequence if segment is not None)
+    grouped_count = sum(1 for segment, _ in grouped_result if segment is not None)
+    return grouped_result if grouped_count > sequence_count else sequence
 
 
 def unit_from_text(text):
@@ -311,7 +330,8 @@ def format_fixed(digits, decimal_count):
 
 
 def find_stable_readings(reading_images, roi, screen_roi, levels, engine,
-                         preprocess_mode="GENERIC"):
+                         preprocess_mode="GENERIC", source="GENERIC",
+                         expected_decimal_digits=None):
     if not levels:
         return [], []
     observations = []
@@ -377,10 +397,19 @@ def find_stable_readings(reading_images, roi, screen_roi, levels, engine,
     readings = []
     for slot, segment, level, unit in selected:
         nominal = Decimal(str(level_by_name[level]["nominal"]))
-        decimal_count = decimal_mode.get(
-            (level, unit),
-            display_candidates(
-                segment["number"], nominal, unit)["decimalDigits"])
+        candidate = display_candidates(segment["number"], nominal, unit)
+        if candidate is None:
+            continue
+        if (expected_decimal_digits is not None and unit == "g"
+                and candidate["decimalDigits"] != int(expected_decimal_digits)):
+            # 型号配置明确声明小数位数时，拒绝“靠猜小数点”修复出来的串位值。
+            continue
+        if candidate["relative"] > Decimal("0.01"):
+            continue
+        decimal_count = (int(expected_decimal_digits)
+                         if expected_decimal_digits is not None and unit == "g"
+                         else decimal_mode.get(
+                             (level, unit), candidate["decimalDigits"]))
         raw = format_fixed(segment["number"]["digits"], decimal_count)
         shown = Decimal(raw)
         grams = shown / Decimal(1000) if unit == "mg" else shown
@@ -394,8 +423,17 @@ def find_stable_readings(reading_images, roi, screen_roi, levels, engine,
             "confidence": round(segment["confidence"], 4),
             "stableSamples": segment["samples"],
             "stableSeconds": segment["duration"],
+            "source": source,
         })
     return readings, observations
+
+
+def merge_readings(primary, fallback):
+    by_seq = {item["seq"]: item for item in primary}
+    for item in fallback:
+        if item["seq"] not in by_seq:
+            by_seq[item["seq"]] = item
+    return [by_seq[seq] for seq in sorted(by_seq)]
 
 
 def main():
@@ -408,6 +446,7 @@ def main():
     screen_profile = request.get("screenProfile") or {}
     profile_key = screen_profile.get("key")
     preprocess_mode = screen_profile.get("preprocessMode") or "GENERIC"
+    expected_decimal_digits = screen_profile.get("expectedDecimalDigits")
     profile_reading_roi = screen_profile.get("readingRoi") or roi
     profile_screen_roi = screen_profile.get("screenRoi") or screen_roi
     expected_checker = normalize_checker_code(request.get("expectedCheckerCardCode"))
@@ -415,7 +454,7 @@ def main():
 
     with contextlib.redirect_stdout(sys.stderr):
         from rapidocr_onnxruntime import RapidOCR
-        engine = RapidOCR()
+        card_engine = RapidOCR()
 
     card_frames = []
     for item in card_images:
@@ -430,7 +469,7 @@ def main():
                 image = cv2.resize(image, (max_width, int(height * scale)),
                                    interpolation=cv2.INTER_AREA)
             with contextlib.redirect_stdout(sys.stderr):
-                result, _ = engine(image)
+                result, _ = card_engine(image)
             for box, text, score in result or []:
                 value = str(text).strip()
                 if value:
@@ -449,20 +488,38 @@ def main():
     early_checker_mismatch = bool(
         expected_checker and checker_code and expected_checker != checker_code)
     profile_fallback = False
+    profile_partial = False
     if early_checker_mismatch:
         readings, observations = [], []
     else:
+        # 卡片 OCR 与数字 OCR 使用独立引擎，避免卡片全图处理后影响数字识别状态。
+        with contextlib.redirect_stdout(sys.stderr):
+            numeric_engine = RapidOCR()
         profile_attempted = bool(profile_key)
-        readings, observations = find_stable_readings(
-            reading_images,
-            profile_reading_roi if profile_attempted else roi,
-            profile_screen_roi if profile_attempted else screen_roi,
-            levels, engine,
-            preprocess_mode if profile_attempted else "GENERIC")
-        if profile_attempted and not readings:
+        if profile_attempted:
+            profile_readings, profile_observations = find_stable_readings(
+                reading_images, profile_reading_roi, profile_screen_roi,
+                levels, numeric_engine, preprocess_mode, "PROFILE",
+                expected_decimal_digits)
+            readings = profile_readings
+            observations = profile_observations
+            if len(profile_readings) < 9:
+                with contextlib.redirect_stdout(sys.stderr):
+                    fallback_engine = RapidOCR()
+                generic_readings, generic_observations = find_stable_readings(
+                    reading_images, roi, screen_roi, levels,
+                    fallback_engine, "GENERIC", "GENERIC_FALLBACK")
+                if profile_readings:
+                    profile_partial = bool(generic_readings)
+                    readings = merge_readings(profile_readings, generic_readings)
+                else:
+                    readings = generic_readings
+                    profile_fallback = True
+                observations = profile_observations + generic_observations
+        else:
             readings, observations = find_stable_readings(
-                reading_images, roi, screen_roi, levels, engine, "GENERIC")
-            profile_fallback = True
+                reading_images, roi, screen_roi, levels,
+                numeric_engine, "GENERIC", "GENERIC")
     observation_dump = [
         {
             "second": item["second"],
@@ -483,7 +540,9 @@ def main():
         "screenProfileMessage": (
             "型号配置识别失败，已回退通用 OCR"
             if profile_key and profile_fallback
-            else ("已使用屏幕型号配置" if profile_key else None)
+            else ("型号配置部分识别，通用 OCR 已补充"
+                  if profile_key and profile_partial
+                  else ("已使用屏幕型号配置" if profile_key else None))
         ),
     }, ensure_ascii=False)
     sys.stdout.write(payload)

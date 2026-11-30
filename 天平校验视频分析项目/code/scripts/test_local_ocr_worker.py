@@ -69,6 +69,27 @@ class LocalOcrWorkerTest(unittest.TestCase):
             ["L1", "L1", "L1", "L2", "L2", "L2", "L3", "L3", "L3"],
             [level for _, level in assigned])
 
+    def test_missing_l1_does_not_discard_later_level_segments(self):
+        segments = []
+        for second, text in [(90, "20.0001"), (110, "20.0002"), (130, "20.0001"),
+                             (145, "2.0001"), (160, "2.0002"), (175, "2.0001")]:
+            segments.append({
+                "second": second,
+                "number": worker.parse_number(text),
+                "quality": 1.0,
+                "samples": 4,
+                "duration": 3,
+                "confidence": 0.95,
+            })
+
+        assigned = worker.assign_levels(segments, LEVELS)
+        assigned_values = [(segment["number"]["text"], level)
+                           for segment, level in assigned if segment is not None]
+
+        self.assertEqual(6, len(assigned_values))
+        self.assertEqual(["L2", "L2", "L2", "L3", "L3", "L3"],
+                         [level for _, level in assigned_values])
+
 
 if __name__ == "__main__":
     unittest.main()

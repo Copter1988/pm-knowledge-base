@@ -267,10 +267,25 @@ public class DataInitializer implements CommandLineRunner {
                 "SARTORIUS", "LCD_LIGHT", "LIGHT", 4);
         Long darkId = ensureScreenProfile("SARTORIUS_DARK_F003", "赛多利斯深色 LCD",
                 "SARTORIUS", "LCD_DARK", "INVERT", 4);
+        ensureDarkScreenRoiIfEmpty();
 
         bindScreenProfile("F001", mettlerId);
         bindScreenProfile("F002", lightId);
         bindScreenProfile("F003", darkId);
+    }
+
+    /**
+     * F003 深色屏的数字带有完整上下段，默认区域会切掉顶部。
+     * 仅在管理员尚未填写 ROI 时写入样片实测区域，后续手工配置不会覆盖。
+     */
+    private void ensureDarkScreenRoiIfEmpty() {
+        jdbcTemplate.update("UPDATE screen_profile "
+                        + "SET roi_x = ?, roi_y = ?, roi_width = ?, roi_height = ? "
+                        + "WHERE profile_key = ? AND roi_x IS NULL AND roi_y IS NULL "
+                        + "AND roi_width IS NULL AND roi_height IS NULL",
+                new BigDecimal("18"), new BigDecimal("64.8"),
+                new BigDecimal("62"), new BigDecimal("7.5"),
+                "SARTORIUS_DARK_F003");
     }
 
     /**
@@ -310,14 +325,41 @@ public class DataInitializer implements CommandLineRunner {
 
     private Long ensureScreenProfile(String key, String displayName, String brand,
                                      String model, String preprocess, int decimalDigits) {
-        ScreenProfile existing = screenProfileMapper.selectOne(
+        ScreenProfile active = screenProfileMapper.selectOne(
                 new QueryWrapper<ScreenProfile>()
                         .eq("profile_key", key)
                         .eq("active", 1)
                         .orderByDesc("version_no")
                         .last("limit 1"));
-        if (existing != null) {
-            return existing.getId();
+        if (active != null) {
+            if (active.getEffectiveTo() != null) {
+                jdbcTemplate.update("UPDATE screen_profile SET effective_to = NULL WHERE id = ?",
+                        active.getId());
+            }
+            return active.getId();
+        }
+
+        // 旧库可能保留了该配置的停用版本。直接插入 version=1 会撞唯一键；
+        // 复用最新历史版本重新启用，既保持幂等，也保留原版本记录。
+        ScreenProfile previous = screenProfileMapper.selectOne(
+                new QueryWrapper<ScreenProfile>()
+                        .eq("profile_key", key)
+                        .orderByDesc("version_no")
+                        .last("limit 1"));
+        if (previous != null) {
+            previous.setDisplayName(displayName);
+            previous.setBrand(brand);
+            previous.setModel(model);
+            previous.setPreprocessMode(preprocess);
+            previous.setExpectedDecimalDigits(decimalDigits);
+            previous.setActive(1);
+            previous.setEffectiveFrom(new Date());
+            previous.setEffectiveTo(null);
+            screenProfileMapper.updateById(previous);
+            // MyBatis-Plus 默认忽略 null 更新，显式清空旧版本的失效时间。
+            jdbcTemplate.update("UPDATE screen_profile SET effective_to = NULL WHERE id = ?",
+                    previous.getId());
+            return previous.getId();
         }
         ScreenProfile profile = new ScreenProfile();
         profile.setProfileKey(key);

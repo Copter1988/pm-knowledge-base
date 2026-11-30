@@ -56,6 +56,7 @@ public class RecognitionResult {
     private String screenProfileName;
     private Integer screenProfileVersion;
     private Boolean screenProfileFallback;
+    private String screenProfileMessage;
     /** 识别耗时（毫秒），用于核对 NFR-001「单视频 ≤ 2 分钟」。 */
     private long elapsedMillis;
     /** 四类自动提示。 */
@@ -344,6 +345,14 @@ public class RecognitionResult {
 
     public void setScreenProfileFallback(Boolean screenProfileFallback) {
         this.screenProfileFallback = screenProfileFallback;
+    }
+
+    public String getScreenProfileMessage() {
+        return screenProfileMessage;
+    }
+
+    public void setScreenProfileMessage(String screenProfileMessage) {
+        this.screenProfileMessage = screenProfileMessage;
     }
 
     public long getElapsedMillis() {

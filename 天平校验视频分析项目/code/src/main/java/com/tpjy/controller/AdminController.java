@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.tpjy.entity.SysUser;
 import com.tpjy.mapper.SysUserMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -73,7 +74,13 @@ public class AdminController {
         u.setCardCode(cardCode);
         u.setRole(role);
         u.setEnabled(1);
-        userMapper.insert(u);
+        try {
+            userMapper.insert(u);
+        } catch (DataIntegrityViolationException e) {
+            model.addAttribute("error", "账号与现有账号重复，请重新修改");
+            model.addAttribute("users", listUsers());
+            return "admin/users";
+        }
         return "redirect:/admin/users";
     }
 

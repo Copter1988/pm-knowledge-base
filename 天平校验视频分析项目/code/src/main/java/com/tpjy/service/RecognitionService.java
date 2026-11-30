@@ -95,6 +95,7 @@ public class RecognitionService {
             if (cardOcr != null && cardOcr.isAvailable()) {
                 if (opt.getScreenProfile() != null) {
                     result.setScreenProfileFallback(cardOcr.isScreenProfileFallback());
+                    result.setScreenProfileMessage(cardOcr.getScreenProfileMessage());
                     if (cardOcr.isScreenProfileFallback()) {
                         result.addAlert("OCR_PROFILE_FALLBACK", "WARN",
                                 "屏幕型号配置识别失败，已回退通用 OCR，请人工核对示值", null);
@@ -303,6 +304,7 @@ public class RecognitionService {
                     r.setMeasureTime(measureTime(checkDate, auto.getSecond()));
                     r.setAutoRecognized(true);
                     r.setOcrConfidence(auto.getConfidence());
+                    r.setOcrSource(auto.getSource());
                     break;
                 }
             }
@@ -311,6 +313,7 @@ public class RecognitionService {
                 BigDecimal nominal = new JudgeService().nominalOf(r.getLevel(),
                         opt.getWeights().get(0), opt.getWeights().get(1), opt.getWeights().get(2));
                 r.setNominal(nominal);
+                r.evaluateNominalMismatch();
                 if (nominal != null && opt.getRange1CapacityGrams() != null
                         && nominal.compareTo(opt.getRange1CapacityGrams()) > 0) {
                     result.addAlert("RANGE_MISMATCH", "WARN",

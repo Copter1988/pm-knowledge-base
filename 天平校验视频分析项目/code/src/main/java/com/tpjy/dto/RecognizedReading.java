@@ -1,6 +1,7 @@
 package com.tpjy.dto;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /** 一次示值的识别/录入结果（seq 1~9）。 */
 public class RecognizedReading {
@@ -26,6 +27,11 @@ public class RecognizedReading {
     /** 是否由本地数字 OCR 自动预填。 */
     private boolean autoRecognized;
     private double ocrConfidence;
+    /** 本行 OCR 使用的路径：PROFILE / GENERIC_FALLBACK / GENERIC。 */
+    private String ocrSource;
+    /** 识别值与标称值相差过大，通常是串组或 OCR 错位。 */
+    private boolean nominalMismatch;
+    private String nominalWarning;
 
     public int getSeq() {
         return seq;
@@ -121,5 +127,51 @@ public class RecognizedReading {
 
     public void setOcrConfidence(double ocrConfidence) {
         this.ocrConfidence = ocrConfidence;
+    }
+
+    public String getOcrSource() {
+        return ocrSource;
+    }
+
+    public void setOcrSource(String ocrSource) {
+        this.ocrSource = ocrSource;
+    }
+
+    public boolean isNominalMismatch() {
+        return nominalMismatch;
+    }
+
+    public void setNominalMismatch(boolean nominalMismatch) {
+        this.nominalMismatch = nominalMismatch;
+    }
+
+    public String getNominalWarning() {
+        return nominalWarning;
+    }
+
+    public void setNominalWarning(String nominalWarning) {
+        this.nominalWarning = nominalWarning;
+    }
+
+    /** 以 1% 为明显串组阈值；普通校准超差仍由 JudgeService 的 0.05% 判定。 */
+    public void evaluateNominalMismatch() {
+        nominalMismatch = false;
+        nominalWarning = null;
+        if (value == null || nominal == null || nominal.signum() == 0) {
+            return;
+        }
+        BigDecimal relative = value.subtract(nominal).abs()
+                .divide(nominal.abs(), 8, RoundingMode.HALF_UP);
+        if (relative.compareTo(new BigDecimal("0.01")) <= 0) {
+            return;
+        }
+        nominalMismatch = true;
+        String percent = relative.multiply(new BigDecimal("100"))
+                .setScale(1, RoundingMode.HALF_UP).toPlainString();
+        nominalWarning = "第 " + seq + " 次 " + level + "-"
+                + ((seq - 1) % 3 + 1)
+                + " 识别值 " + value.stripTrailingZeros().toPlainString()
+                + " g 与标称值 " + nominal.stripTrailingZeros().toPlainString()
+                + " g 相差 " + percent + "%，疑似串组或 OCR 识别错误，请核对";
     }
 }
