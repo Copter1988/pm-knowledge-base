@@ -29,8 +29,8 @@ class RecordingTimeServiceTest {
     }
 
     @Test
-    @DisplayName("人声日期与文件名冲突时采用文件名并提示人工确认")
-    void filenameWinsOnDateConflict() {
+    @DisplayName("人声日期与文件名冲突时采用人声日期并提示人工确认")
+    void speechDateWinsOnDateConflict() {
         RecordingTimeService service = new RecordingTimeService(
                 new FakeSpeechService("2026年11月25日"));
 
@@ -38,8 +38,8 @@ class RecordingTimeServiceTest {
                 new File("VID_20261124_164748.mp4"),
                 "VID_20261124_164748.mp4", null);
 
-        assertEquals("2026-11-24 16:47:48", result.getText());
-        assertTrue(result.getWarning().contains("不一致"));
+        assertEquals("2026-11-25 16:47:48", result.getText());
+        assertTrue(result.getWarning().contains("已采用人声识别日期"));
     }
 
     private static final class FakeSpeechService extends LocalSpeechRecognitionService {

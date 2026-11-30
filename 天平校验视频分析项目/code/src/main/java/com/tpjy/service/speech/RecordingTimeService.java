@@ -58,11 +58,11 @@ public class RecordingTimeService {
                     finalTime = LocalDateTime.of(speechDate, filename.toLocalTime());
                     source = "人声识别 + 文件名补全时间";
                 } else {
-                    // 文件名时间通常来自拍摄设备，日期冲突时优先保留可核验的文件名，并提示人工确认。
-                    finalTime = filename;
-                    source = "文件名";
+                    // 按业务规则，人声日期优先；文件名只负责补足时分秒。
+                    finalTime = LocalDateTime.of(speechDate, filename.toLocalTime());
+                    source = "人声识别 + 文件名补全时间";
                     result.setWarning("人声日期 " + speechDate + " 与文件名日期 "
-                            + filenameDate + " 不一致，已采用文件名时间，请人工确认");
+                            + filenameDate + " 不一致，已采用人声识别日期，请人工确认");
                 }
             } else if (fallback != null) {
                 finalTime = LocalDateTime.of(speechDate, fallback.toLocalTime());
