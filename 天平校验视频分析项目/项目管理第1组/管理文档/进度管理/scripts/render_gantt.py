@@ -37,11 +37,11 @@ TASKS = [
     Task("增量需求与界面收尾", date(2026, 11, 26), date(2026, 11, 29),
          date(2026, 11, 26), date(2026, 11, 29), "done"),
     Task("部署与回滚演练", date(2026, 11, 24), date(2026, 11, 26),
-         date(2026, 11, 30), date(2026, 12, 2), "forecast"),
+         date(2026, 12, 3), date(2026, 12, 5), "forecast"),
     Task("文档与汇报视频", date(2026, 11, 26), date(2026, 11, 27),
-         date(2026, 11, 30), date(2026, 12, 2), "forecast"),
+         date(2026, 12, 3), date(2026, 12, 5), "forecast"),
     Task("冻结与交付", date(2026, 11, 27), date(2026, 11, 29),
-         date(2026, 12, 2), date(2026, 12, 4), "forecast"),
+         date(2026, 12, 8), date(2026, 12, 10), "forecast"),
 ]
 
 PLAN_COLOR = "#3B82F6"
@@ -157,7 +157,7 @@ def main() -> None:
                  x=0.06, y=0.985, ha="left", fontsize=20, fontweight="bold",
                  color=TEXT_COLOR)
     fig.text(0.06, 0.932,
-             "截至 2026-11-29｜增量需求与界面收尾已完成｜91 Java tests + 5 OCR tests 全部通过",
+             "截至 2026-11-29｜增量收尾完成｜M5 12-05 / M6 12-10 / M7 待定｜91 Java tests + 5 OCR tests 全部通过",
              fontsize=10.5, color=MUTED_COLOR, ha="left")
     fig.text(0.06, 0.018,
              "说明：计划条与对应实际/预测条上下排布；橙色斜纹表示尚未完成，日期以工作日计划为基准展示。",
