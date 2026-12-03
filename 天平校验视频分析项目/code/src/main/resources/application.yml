@@ -50,10 +50,10 @@ app:
   card-ocr-enabled: true
   ocr-python-path: ./.ocr-venv/Scripts/python.exe
   ocr-worker-path: ./scripts/local_ocr_worker.py
-  card-ocr-max-frames: 18
+  card-ocr-max-frames: 30
   numeric-ocr-max-frames: 320
   card-ocr-window-seconds: 75
-  card-ocr-timeout-seconds: 150
+  card-ocr-timeout-seconds: 240
   speech-recognition-enabled: true
   speech-python-path: ./.ocr-venv/Scripts/python.exe
   speech-worker-path: ./scripts/local_speech_worker.py

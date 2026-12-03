@@ -7,6 +7,7 @@ import com.tpjy.entity.WeightBox;
 import com.tpjy.service.MasterDataService;
 import com.tpjy.service.ScreenProfileService;
 import org.springframework.stereotype.Controller;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -93,7 +94,8 @@ public class MasterDataController {
                       @RequestParam(value = "screenProfileId", required = false) Long screenProfileId,
                       @RequestParam("weightL1") BigDecimal weightL1,
                       @RequestParam("weightL2") BigDecimal weightL2,
-                      @RequestParam("weightL3") BigDecimal weightL3) {
+                      @RequestParam("weightL3") BigDecimal weightL3,
+                      RedirectAttributes redirectAttributes) {
         Balance b = new Balance();
         b.setBalanceCode(balanceCode);
         b.setDept(dept);
@@ -108,7 +110,11 @@ public class MasterDataController {
         b.setWeightL1(weightL1);
         b.setWeightL2(weightL2);
         b.setWeightL3(weightL3);
-        masterDataService.createBalance(b);
+        try {
+            masterDataService.createBalance(b);
+        } catch (IllegalArgumentException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/admin/masterdata";
     }
 
@@ -125,7 +131,8 @@ public class MasterDataController {
                        @RequestParam(value = "screenProfileId", required = false) Long screenProfileId,
                        @RequestParam("weightL1") BigDecimal weightL1,
                        @RequestParam("weightL2") BigDecimal weightL2,
-                       @RequestParam("weightL3") BigDecimal weightL3) {
+                       @RequestParam("weightL3") BigDecimal weightL3,
+                       RedirectAttributes redirectAttributes) {
         Balance b = masterDataService.getBalance(id);
         if (b == null) {
             return "redirect:/admin/masterdata";
@@ -143,7 +150,11 @@ public class MasterDataController {
         b.setWeightL1(weightL1);
         b.setWeightL2(weightL2);
         b.setWeightL3(weightL3);
-        masterDataService.updateBalance(b);
+        try {
+            masterDataService.updateBalance(b);
+        } catch (IllegalArgumentException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/admin/masterdata";
     }
 
@@ -158,14 +169,19 @@ public class MasterDataController {
                                @RequestParam(value = "weightL1", required = false) BigDecimal weightL1,
                                @RequestParam(value = "weightL2", required = false) BigDecimal weightL2,
                                @RequestParam(value = "weightL3", required = false) BigDecimal weightL3,
-                               @RequestParam(value = "remark", required = false) String remark) {
+                               @RequestParam(value = "remark", required = false) String remark,
+                               RedirectAttributes redirectAttributes) {
         WeightBox box = new WeightBox();
         box.setBoxNo(boxNo);
         box.setWeightL1(weightL1);
         box.setWeightL2(weightL2);
         box.setWeightL3(weightL3);
         box.setRemark(remark);
-        masterDataService.createWeightBox(box);
+        try {
+            masterDataService.createWeightBox(box);
+        } catch (IllegalArgumentException | DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/admin/masterdata";
     }
 
@@ -191,7 +207,8 @@ public class MasterDataController {
                                 @RequestParam(value = "weightL1", required = false) BigDecimal weightL1,
                                 @RequestParam(value = "weightL2", required = false) BigDecimal weightL2,
                                 @RequestParam(value = "weightL3", required = false) BigDecimal weightL3,
-                                @RequestParam(value = "remark", required = false) String remark) {
+                                @RequestParam(value = "remark", required = false) String remark,
+                                RedirectAttributes redirectAttributes) {
         WeightBox box = masterDataService.getWeightBox(id);
         if (box != null) {
             box.setBoxNo(boxNo);
@@ -199,7 +216,11 @@ public class MasterDataController {
             box.setWeightL2(weightL2);
             box.setWeightL3(weightL3);
             box.setRemark(remark);
-            masterDataService.updateWeightBox(box);
+            try {
+                masterDataService.updateWeightBox(box);
+            } catch (IllegalArgumentException | DataIntegrityViolationException e) {
+                redirectAttributes.addFlashAttribute("error", e.getMessage());
+            }
         }
         return "redirect:/admin/masterdata";
     }

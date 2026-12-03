@@ -87,7 +87,7 @@
                     <div><span>录制时间</span><b th:text="${result.recordingTime ?: '-'}">-</b></div>
                     <div><span>时间来源</span><b th:text="${result.recordingTimeSource ?: '-'}">-</b></div>
                     <div><span>屏幕型号配置</span><b th:text="${result.screenProfileName == null ? '未绑定（通用 OCR）' : result.screenProfileName + (result.screenProfileVersion == null ? '' : ' v' + result.screenProfileVersion)}">-</b></div>
-                    <div><span>配置识别结果</span><b th:text="${result.screenProfileFallback == true ? '型号配置失败，已回退通用 OCR' : (result.screenProfileName == null ? '通用 OCR' : '已使用型号配置')}">-</b></div>
+                    <div><span>配置识别结果</span><b th:text="${result.screenProfileMessage != null ? result.screenProfileMessage : (result.screenProfileFallback == true ? '型号配置失败，已回退通用 OCR' : (result.screenProfileName == null ? '通用 OCR' : '已使用型号配置'))}">-</b></div>
                 </div>
             </section>
         </div>
@@ -167,21 +167,41 @@
                             <input type="text" name="v"
                                    th:value="${r.rawValue == null ? '' : r.rawValue + ' ' + r.displayUnit}"
                                    placeholder="留空表示未识别">
+                            <div class="error cell-note" th:if="${r.nominalMismatch}"
+                                 th:text="${r.nominalWarning}"></div>
                         </td>
                         <td>
                             <input type="text" name="mt" th:value="${r.measureTime ?: ''}" placeholder="yyyy-MM-dd HH:mm">
                         </td>
                         <td>
-                            <span class="badge info" th:if="${r.autoRecognized && r.rawValue != null}">OCR 预填</span>
+                            <span class="badge info"
+                                  th:if="${r.autoRecognized && r.rawValue != null && r.ocrSource == 'PROFILE'}">
+                                <span th:text="${'型号配置 OCR 预填 · ' + result.screenProfileName + (result.screenProfileVersion == null ? '' : ' v' + result.screenProfileVersion)}"></span>
+                            </span>
+                            <span class="badge warn"
+                                  th:if="${r.autoRecognized && r.rawValue != null && r.ocrSource == 'GENERIC_FALLBACK'}">
+                                通用 OCR 预填（型号配置回退/补充）
+                            </span>
+                            <span class="badge info"
+                                  th:if="${r.autoRecognized && r.rawValue != null && r.ocrSource != 'PROFILE' && r.ocrSource != 'GENERIC_FALLBACK'}">
+                                通用 OCR 预填
+                            </span>
                             <span class="badge warn" th:if="${!r.autoRecognized && r.rawValue != null}">人工录入</span>
                             <span class="badge bad" th:if="${r.rawValue == null}">待补录</span>
                             <div class="muted cell-note" th:if="${r.autoRecognized}"
-                                 th:text="|置信度 ${#numbers.formatDecimal(r.ocrConfidence * 100, 1, 1)}%|"></div>
+                                 th:text="|OCR 文字置信度 ${#numbers.formatDecimal(r.ocrConfidence * 100, 1, 1)}% · 仅表示字符识别|"></div>
+                            <div class="error cell-note" th:if="${r.nominalMismatch}">
+                                标称值校验失败
+                            </div>
                         </td>
                     </tr>
                     </tbody>
                 </table>
 
+                <p class="notice">
+                    “型号配置 OCR 预填”表示系统已按该天平绑定的屏幕区域和预处理方式识别；
+                    “通用 OCR 预填（型号配置已回退）”表示型号配置没有生成稳定结果，系统改用了通用识别。
+                </p>
                 <p class="notice">请逐条对照原视频核对示值。人工改值会记录「原值 → 确认值」；提交后示值锁定，记录进入待复核。</p>
 
                 <div class="form-grid" style="margin-top:14px">

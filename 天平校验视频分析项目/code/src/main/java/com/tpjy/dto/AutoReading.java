@@ -14,6 +14,8 @@ public class AutoReading {
     private double confidence;
     private int stableSamples;
     private int stableSeconds;
+    /** PROFILE / GENERIC_FALLBACK / GENERIC */
+    private String source;
 
     public int getSeq() {
         return seq;
@@ -85,5 +87,13 @@ public class AutoReading {
 
     public void setStableSeconds(int stableSeconds) {
         this.stableSeconds = stableSeconds;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
     }
 }

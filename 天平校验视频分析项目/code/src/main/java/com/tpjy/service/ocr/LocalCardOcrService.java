@@ -83,7 +83,7 @@ public class LocalCardOcrService implements CardOcrService {
             request.put("personName", expectedPersonName);
             request.put("expectedCheckerCardCode",
                     options == null ? null : options.getExpectedCheckerCardCode());
-            request.put("maxWidth", 480);
+            request.put("maxWidth", 400);
             Map<String, Object> roi = new LinkedHashMap<String, Object>();
             roi.put("x", 0.14);
             roi.put("y", 0.665);
@@ -341,6 +341,10 @@ public class LocalCardOcrService implements CardOcrService {
             r.setConfidence(item.path("confidence").asDouble());
             r.setStableSamples(item.path("stableSamples").asInt());
             r.setStableSeconds(item.path("stableSeconds").asInt());
+            String defaultSource = root.path("screenProfileFallback").asBoolean(false)
+                    ? "GENERIC_FALLBACK"
+                    : (root.path("screenProfileUsed").asBoolean(false) ? "PROFILE" : "GENERIC");
+            r.setSource(item.path("source").asText(defaultSource));
             list.add(r);
         }
         return list;
@@ -423,13 +427,27 @@ public class LocalCardOcrService implements CardOcrService {
             window = frames;
         }
         int max = Math.max(1, props.getCardOcrMaxFrames());
-        if (window.size() <= max) {
-            return window;
-        }
         List<Frame> selected = new ArrayList<Frame>();
-        int step = Math.max(1, window.size() / max);
-        for (int i = 0; i < window.size() && selected.size() < max; i += step) {
-            selected.add(window.get(i));
+        int denseEnd = Math.min(25, props.getCardOcrWindowSeconds());
+        for (Frame frame : window) {
+            if (frame.getSecond() <= denseEnd && selected.size() < max) {
+                selected.add(frame);
+            }
+        }
+        if (selected.size() < max) {
+            List<Frame> remainder = new ArrayList<Frame>();
+            for (Frame frame : window) {
+                if (frame.getSecond() > denseEnd) {
+                    remainder.add(frame);
+                }
+            }
+            int slots = max - selected.size();
+            if (!remainder.isEmpty() && slots > 0) {
+                int step = (int) Math.ceil(remainder.size() / (double) slots);
+                for (int i = 0; i < remainder.size() && selected.size() < max; i += step) {
+                    selected.add(remainder.get(i));
+                }
+            }
         }
         return selected;
     }

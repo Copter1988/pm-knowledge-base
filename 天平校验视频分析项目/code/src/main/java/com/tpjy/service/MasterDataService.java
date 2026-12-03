@@ -30,11 +30,13 @@ public class MasterDataService {
     }
 
     public Balance createBalance(Balance balance) {
+        checkBalanceUnique(balance, null);
         balanceMapper.insert(balance);
         return balance;
     }
 
     public Balance updateBalance(Balance balance) {
+        checkBalanceUnique(balance, balance.getId());
         balanceMapper.updateById(balance);
         return balance;
     }
@@ -52,11 +54,13 @@ public class MasterDataService {
     }
 
     public WeightBox createWeightBox(WeightBox box) {
+        checkWeightBoxUnique(box, null);
         weightBoxMapper.insert(box);
         return box;
     }
 
     public WeightBox updateWeightBox(WeightBox box) {
+        checkWeightBoxUnique(box, box.getId());
         weightBoxMapper.updateById(box);
         return box;
     }
@@ -82,6 +86,42 @@ public class MasterDataService {
 
     public List<WeightBox> listWeightBoxes() {
         return weightBoxMapper.selectList(null);
+    }
+
+    private void checkBalanceUnique(Balance balance, Long excludeId) {
+        String code = balance.getBalanceCode() == null ? null : balance.getBalanceCode().trim();
+        String uniqueNo = balance.getUniqueNo() == null ? null : balance.getUniqueNo().trim();
+        if (code == null || code.isEmpty()) {
+            throw new IllegalArgumentException("天平编号不能为空");
+        }
+        if (uniqueNo == null || uniqueNo.isEmpty()) {
+            throw new IllegalArgumentException("设备唯一号不能为空");
+        }
+        balance.setBalanceCode(code);
+        balance.setUniqueNo(uniqueNo);
+        Balance sameCode = balanceMapper.selectOne(
+                new QueryWrapper<Balance>().eq("balance_code", code).last("limit 1"));
+        if (sameCode != null && (excludeId == null || !excludeId.equals(sameCode.getId()))) {
+            throw new IllegalArgumentException("天平编号与现有天平重复，请重新修改");
+        }
+        Balance sameUniqueNo = balanceMapper.selectOne(
+                new QueryWrapper<Balance>().eq("unique_no", uniqueNo).last("limit 1"));
+        if (sameUniqueNo != null && (excludeId == null || !excludeId.equals(sameUniqueNo.getId()))) {
+            throw new IllegalArgumentException("设备唯一号与现有天平重复，请重新修改");
+        }
+    }
+
+    private void checkWeightBoxUnique(WeightBox box, Long excludeId) {
+        String boxNo = box.getBoxNo() == null ? null : box.getBoxNo().trim();
+        if (boxNo == null || boxNo.isEmpty()) {
+            throw new IllegalArgumentException("砝码盒编号不能为空");
+        }
+        box.setBoxNo(boxNo);
+        WeightBox same = weightBoxMapper.selectOne(
+                new QueryWrapper<WeightBox>().eq("box_no", boxNo).last("limit 1"));
+        if (same != null && (excludeId == null || !excludeId.equals(same.getId()))) {
+            throw new IllegalArgumentException("砝码盒编号与现有记录重复，请重新修改");
+        }
     }
 
     public RecordTemplate createTemplate(RecordTemplate template) {

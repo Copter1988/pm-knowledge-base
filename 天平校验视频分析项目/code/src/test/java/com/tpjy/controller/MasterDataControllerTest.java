@@ -194,6 +194,89 @@ class MasterDataControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("该字段已经存在")));
     }
 
+    @Test
+    @DisplayName("天平编号重复时停留在维护页并提示重新修改")
+    void duplicateBalanceCode_showsFriendlyMessage() throws Exception {
+        HttpSession admin = login("admin");
+
+        mvc.perform(post("/admin/masterdata/add")
+                        .param("balanceCode", "F001")
+                        .param("dept", "测试室")
+                        .param("uniqueNo", "U-NOT-USED")
+                        .param("range1", "220g")
+                        .param("range1Precision", "0.1mg")
+                        .param("weightL1", "200")
+                        .param("weightL2", "50")
+                        .param("weightL3", "10")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().is3xxRedirection());
+
+        mvc.perform(get("/admin/masterdata")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("天平编号与现有天平重复，请重新修改")));
+    }
+
+    @Test
+    @DisplayName("砝码盒编号重复时给出友好提示")
+    void duplicateWeightBoxNo_showsFriendlyMessage() throws Exception {
+        HttpSession admin = login("admin");
+
+        mvc.perform(post("/admin/masterdata/weightbox/add")
+                        .param("boxNo", "FM2512920")
+                        .param("weightL1", "200")
+                        .param("weightL2", "50")
+                        .param("weightL3", "10")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().is3xxRedirection());
+
+        mvc.perform(get("/admin/masterdata")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("砝码盒编号与现有记录重复，请重新修改")));
+    }
+
+    @Test
+    @DisplayName("编辑天平改成已有编号时保留原记录并提示")
+    void editBalanceToDuplicateCode_showsFriendlyMessage() throws Exception {
+        HttpSession admin = login("admin");
+        mvc.perform(post("/admin/masterdata/add")
+                        .param("balanceCode", "F104")
+                        .param("dept", "测试室")
+                        .param("uniqueNo", "U104")
+                        .param("range1", "220g")
+                        .param("range1Precision", "0.1mg")
+                        .param("weightL1", "200")
+                        .param("weightL2", "50")
+                        .param("weightL3", "10")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().is3xxRedirection());
+        Balance original = balanceMapper.selectOne(
+                new QueryWrapper<Balance>().eq("balance_code", "F104"));
+
+        mvc.perform(post("/admin/masterdata/edit")
+                        .param("id", String.valueOf(original.getId()))
+                        .param("balanceCode", "F001")
+                        .param("dept", "测试室")
+                        .param("uniqueNo", "U104")
+                        .param("range1", "220g")
+                        .param("range1Precision", "0.1mg")
+                        .param("weightL1", "200")
+                        .param("weightL2", "50")
+                        .param("weightL3", "10")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals("F104", balanceMapper.selectById(original.getId()).getBalanceCode());
+        mvc.perform(get("/admin/masterdata")
+                        .session((org.springframework.mock.web.MockHttpSession) admin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("天平编号与现有天平重复，请重新修改")));
+    }
+
     private HttpSession login(String username) throws Exception {
         MvcResult login = mvc.perform(post("/login")
                         .param("username", username)

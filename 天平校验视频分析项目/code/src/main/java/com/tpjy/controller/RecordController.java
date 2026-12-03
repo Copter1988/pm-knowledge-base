@@ -125,6 +125,12 @@ public class RecordController {
                     ? stored.getStoredAt() : recording.getDateTime()));
             result.checkSelectedBalance(balance.getBalanceCode());
             result.setReadings(prepareReadings(result.getReadings(), balance));
+            for (RecognizedReading reading : result.getReadings()) {
+                if (reading.isNominalMismatch()) {
+                    result.addAlert("NOMINAL_MISMATCH", "WARN",
+                            reading.getNominalWarning(), reading.getSecond());
+                }
+            }
 
             session.setAttribute(S_RESULT, result);
             session.setAttribute(S_VIDEO, stored);
@@ -328,6 +334,7 @@ public class RecordController {
             if (r.getNominal() == null) {
                 r.setNominal(nominalOf(r.getLevel(), balance));
             }
+            r.evaluateNominalMismatch();
             out.add(r);
         }
         return out;
