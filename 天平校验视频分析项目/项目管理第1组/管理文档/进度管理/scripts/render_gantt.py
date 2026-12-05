@@ -39,9 +39,9 @@ TASKS = [
     Task("甲部分合并回归", date(2026, 11, 30), date(2026, 12, 5),
          date(2026, 11, 30), date(2026, 12, 5), "done"),
     Task("部署与回滚演练", date(2026, 11, 24), date(2026, 11, 26),
-         date(2026, 12, 3), date(2026, 12, 5), "forecast"),
+         date(2026, 12, 3), date(2026, 12, 4), "forecast"),
     Task("文档与汇报视频", date(2026, 11, 26), date(2026, 11, 27),
-         date(2026, 12, 3), date(2026, 12, 5), "forecast"),
+         date(2026, 12, 3), date(2026, 12, 4), "forecast"),
     Task("冻结与交付", date(2026, 11, 27), date(2026, 11, 29),
          date(2026, 12, 8), date(2026, 12, 10), "forecast"),
 ]
@@ -116,8 +116,8 @@ def main() -> None:
     ax.set_xlim(chart_start, chart_end)
 
     ax.axvline(TODAY, color="#DC2626", linewidth=1.8, linestyle="--", zorder=5)
-    ax.text(TODAY, len(TASKS) - 0.38, " 数据截止 12-05",
-            color="#B91C1C", fontsize=9.2, va="bottom", ha="left",
+    ax.text(TODAY, -0.54, "数据截止 12-05",
+            color="#B91C1C", fontsize=9.2, va="top", ha="center",
             bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=1.4))
 
     milestones = [
@@ -125,7 +125,7 @@ def main() -> None:
         (date(2026, 10, 19), "M2"),
         (date(2026, 10, 26), "M3"),
         (date(2026, 11, 15), "M4"),
-        (date(2026, 12, 5), "M5"),
+        (date(2026, 12, 4), "M5"),
         (date(2026, 12, 10), "M6"),
     ]
     for milestone_date, label in milestones:
@@ -158,7 +158,7 @@ def main() -> None:
                  x=0.06, y=0.985, ha="left", fontsize=20, fontweight="bold",
                  color=TEXT_COLOR)
     fig.text(0.06, 0.932,
-             "截至 2026-12-05｜甲部分合并回归完成（9f6a98a）｜M5 12-05 / M6 12-10 / M7 待定｜96 Java + 6 OCR tests 全部通过",
+             "截至 2026-12-05｜甲部分合并回归完成（9f6a98a）｜M5 12-04（周五）/ M6 12-10 / M7 待定｜96 Java + 6 OCR tests 全部通过",
              fontsize=10.5, color=MUTED_COLOR, ha="left")
     fig.text(0.06, 0.018,
              "说明：计划条与对应实际/预测条上下排布；橙色斜纹表示尚未完成，日期以工作日计划为基准展示。",
