@@ -88,7 +88,7 @@ class WebApplicationSmokeTest {
     @Test
     @DisplayName("真实 MP4 经上传接口完成 ffmpeg 抽帧、二维码识别和核对页渲染")
     void uploadAndRecognizeRenders() throws Exception {
-        assumeTrue(new File("D:/ffmpeg/bin/ffmpeg.exe").isFile(), "本机未安装 ffmpeg，跳过视频集成测试");
+        assumeTrue(ffmpegAvailable(), "未找到 ffmpeg，跳过视频集成测试");
         MvcResult login = mvc.perform(post("/login")
                         .param("username", "liyi")
                         .param("password", "123456"))
@@ -189,5 +189,24 @@ class WebApplicationSmokeTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_PDF))
                 .andExpect(header().string("Content-Disposition",
                         org.hamcrest.Matchers.containsString("JY20261019-777.pdf")));
+    }
+
+    private static boolean ffmpegAvailable() {
+        String configured = System.getenv("FFMPEG_PATH");
+        if (configured != null && new File(configured).isFile()) {
+            return true;
+        }
+        if (new File("D:/ffmpeg/bin/ffmpeg.exe").isFile()) {
+            return true;
+        }
+        String path = System.getenv("PATH");
+        if (path != null) {
+            for (String dir : path.split(File.pathSeparator)) {
+                if (new File(dir, "ffmpeg.exe").isFile() || new File(dir, "ffmpeg").isFile()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
