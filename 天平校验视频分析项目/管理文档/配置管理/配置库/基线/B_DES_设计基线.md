@@ -32,8 +32,8 @@ tags:
 
 | 配置项 | 标识 | 存放位置 | 版本 | 说明 |
 |---|---|---|---|---|
-| 设计方案（架构与模块划分） | `TPJY_DES_ARCH` | `设计文档/代码落地实施方案.md` | V1.0 | 甲/乙模块划分 |
-| 数据库设计 | `TPJY_DES_DB` | 数据模型见 `设计文档/代码落地实施方案.md`；落地脚本见 `code/src/main/resources/sql/schema.sql` | V1.0 | 设计在方案内，脚本归 B_CODE |
+| 设计方案（架构与模块划分） | `TPJY_DES_ARCH` | `设计文档/代码落地实施方案.md` | V1.1 | 甲/乙模块划分；含屏幕配置与天平绑定 |
+| 数据库设计 | `TPJY_DES_DB` | 数据模型见 `设计文档/代码落地实施方案.md`；落地脚本见 `code/src/main/resources/sql/schema.sql` | V1.1 | 含 screen_profile / recording_time 设计 |
 | 界面原型/设计系统 | `TPJY_DES_UI` | `界面图/`（早期 7 张）+ `设计文档/代码落地实施方案.md` §11 + `设计探索/posthog-style-landing.html` | V1.1 | 当前运行界面以 DESIGN.md 奶油风为准 |
 
 ## 3 变更历史
