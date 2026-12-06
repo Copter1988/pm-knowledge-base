@@ -22,6 +22,27 @@ public interface FrameExtractor {
      */
     List<Frame> extract(File video, File outputDir) throws Exception;
 
+    /**
+     * 只抽取视频开头若干秒的帧，用于身份卡快速预检。
+     * 默认实现会调用完整抽帧后过滤；ffmpeg 实现会使用 -t 真正限制解码范围。
+     */
+    default List<Frame> extractHead(File video, File outputDir, int maxSeconds) throws Exception {
+        List<Frame> frames = extract(video, outputDir);
+        if (maxSeconds <= 0 || frames.isEmpty()) {
+            return frames;
+        }
+        java.util.ArrayList<Frame> head = new java.util.ArrayList<Frame>();
+        for (Frame frame : frames) {
+            if (frame.getSecond() <= maxSeconds) {
+                head.add(frame);
+            }
+        }
+        if (head.isEmpty()) {
+            throw new IllegalStateException("视频开头没有可用帧：" + video);
+        }
+        return head;
+    }
+
     /** 实现名，用于日志与自检提示。 */
     String name();
 }

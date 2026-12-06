@@ -57,6 +57,18 @@ public class LocalCardOcrService implements CardOcrService {
     @Override
     public CardOcrResult recognize(List<Frame> frames, List<String> knownBalanceCodes,
                                    String expectedPersonName, RecognizeOptions options) {
+        return recognizeInternal(frames, knownBalanceCodes, expectedPersonName, options, true);
+    }
+
+    @Override
+    public CardOcrResult recognizeIdentity(List<Frame> frames, List<String> knownBalanceCodes,
+                                           String expectedPersonName, RecognizeOptions options) {
+        return recognizeInternal(frames, knownBalanceCodes, expectedPersonName, options, false);
+    }
+
+    private CardOcrResult recognizeInternal(List<Frame> frames, List<String> knownBalanceCodes,
+                                            String expectedPersonName, RecognizeOptions options,
+                                            boolean includeReadings) {
         if (!props.isCardOcrEnabled() || frames == null || frames.isEmpty()) {
             return CardOcrResult.unavailable();
         }
@@ -66,7 +78,12 @@ public class LocalCardOcrService implements CardOcrService {
             return CardOcrResult.unavailable();
         }
 
-        List<Frame> selected = selectFrames(frames);
+        int frameLimit = includeReadings
+                ? props.getCardOcrMaxFrames()
+                : Math.min(12, Math.max(1, props.getCardOcrMaxFrames()));
+        List<Frame> selected = includeReadings
+                ? selectFrames(frames, frameLimit)
+                : selectDistributedFrames(frames, frameLimit);
         try {
             Map<String, Object> request = new LinkedHashMap<String, Object>();
             List<Map<String, Object>> images = new ArrayList<Map<String, Object>>();
@@ -77,7 +94,9 @@ public class LocalCardOcrService implements CardOcrService {
                 images.add(item);
             }
             request.put("images", images);
-            request.put("readingImages", readingImages(selectReadingFrames(frames)));
+            request.put("readingImages", includeReadings
+                    ? readingImages(selectReadingFrames(frames))
+                    : new ArrayList<Map<String, Object>>());
             request.put("knownBalances", knownBalanceCodes == null
                     ? new ArrayList<String>() : knownBalanceCodes);
             request.put("personName", expectedPersonName);
@@ -97,7 +116,7 @@ public class LocalCardOcrService implements CardOcrService {
             screenRoi.put("height", 0.13);
             request.put("screenRoi", screenRoi);
             request.put("screenProfile", screenProfileJson(options.getScreenProfile(), roi, screenRoi));
-            request.put("levels", levels(options));
+            request.put("levels", includeReadings ? levels(options) : new ArrayList<Map<String, Object>>());
 
             String json = mapper.writeValueAsString(request);
             ProcessBuilder pb = new ProcessBuilder(python.getAbsolutePath(), worker.getAbsolutePath());
@@ -135,7 +154,9 @@ public class LocalCardOcrService implements CardOcrService {
                 return CardOcrResult.unavailable();
             }
             CardOcrResult result = parse(root, knownBalanceCodes, expectedPersonName);
-            result.setAutoReadings(parseReadings(root));
+            if (includeReadings) {
+                result.setAutoReadings(parseReadings(root));
+            }
             return result;
         } catch (Exception e) {
             System.err.println("文字卡 OCR 失败：" + e.getMessage());
@@ -416,7 +437,7 @@ public class LocalCardOcrService implements CardOcrService {
         return result;
     }
 
-    private List<Frame> selectFrames(List<Frame> frames) {
+    private List<Frame> selectFrames(List<Frame> frames, int frameLimit) {
         List<Frame> window = new ArrayList<Frame>();
         for (Frame f : frames) {
             if (f.getSecond() <= props.getCardOcrWindowSeconds()) {
@@ -426,7 +447,7 @@ public class LocalCardOcrService implements CardOcrService {
         if (window.isEmpty()) {
             window = frames;
         }
-        int max = Math.max(1, props.getCardOcrMaxFrames());
+        int max = Math.max(1, frameLimit);
         List<Frame> selected = new ArrayList<Frame>();
         int denseEnd = Math.min(25, props.getCardOcrWindowSeconds());
         for (Frame frame : window) {
@@ -448,6 +469,31 @@ public class LocalCardOcrService implements CardOcrService {
                     selected.add(remainder.get(i));
                 }
             }
+        }
+        return selected;
+    }
+
+    private List<Frame> selectDistributedFrames(List<Frame> frames, int limit) {
+        List<Frame> window = new ArrayList<Frame>();
+        for (Frame frame : frames) {
+            if (frame.getSecond() <= 25) {
+                window.add(frame);
+            }
+        }
+        if (window.isEmpty()) {
+            window = frames;
+        }
+        int max = Math.max(1, limit);
+        if (window.size() <= max) {
+            return window;
+        }
+        if (max == 1) {
+            return new ArrayList<Frame>(window.subList(0, 1));
+        }
+        List<Frame> selected = new ArrayList<Frame>();
+        for (int i = 0; i < max; i++) {
+            int index = (int) Math.round(i * (window.size() - 1) / (double) (max - 1));
+            selected.add(window.get(index));
         }
         return selected;
     }

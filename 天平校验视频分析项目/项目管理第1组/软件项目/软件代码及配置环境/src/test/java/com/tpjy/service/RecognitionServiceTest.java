@@ -53,6 +53,8 @@ class RecognitionServiceTest {
     /** 假抽帧器：直接返回预先造好的帧。 */
     private static class StubFrameExtractor implements FrameExtractor {
         private final List<Frame> frames;
+        private int fullCalls;
+        private int headCalls;
 
         StubFrameExtractor(List<Frame> frames) {
             this.frames = frames;
@@ -60,7 +62,20 @@ class RecognitionServiceTest {
 
         @Override
         public List<Frame> extract(File video, File outputDir) {
+            fullCalls++;
             return frames;
+        }
+
+        @Override
+        public List<Frame> extractHead(File video, File outputDir, int maxSeconds) {
+            headCalls++;
+            List<Frame> head = new ArrayList<Frame>();
+            for (Frame frame : frames) {
+                if (frame.getSecond() <= maxSeconds) {
+                    head.add(frame);
+                }
+            }
+            return head;
         }
 
         @Override
@@ -169,7 +184,12 @@ class RecognitionServiceTest {
     @Test
     @DisplayName("正常视频：人员与天平都对得上，无告警，识别耗时被记录")
     void happyPath(@TempDir Path tmp) throws Exception {
-        RecognitionResult r = recognize(tmp, "李一", "李一", "F001", "F001", Arrays.asList("F001", "F002"), null, -1);
+        StubFrameExtractor extractor = new StubFrameExtractor(
+                frames(tmp, "李一", "F001"));
+        RecognizeOptions opt = options(tmp, "李一", "F001",
+                Arrays.asList("F001", "F002"));
+        RecognitionResult r = new RecognitionService(extractor, new NoopOcrService(), 1)
+                .recognize(new File("stub.mp4"), opt);
 
         assertEquals("李一", r.getPersonFromQr());
         assertEquals("F001", r.getBalanceFromQr());
@@ -178,6 +198,8 @@ class RecognitionServiceTest {
         assertTrue(r.canCreateRecord(), "人员与天平均已确定时允许建记录");
         assertTrue(r.getFrameCount() > 0);
         assertTrue(r.getElapsedMillis() >= 0);
+        assertEquals(0, extractor.headCalls, "未配置文字卡 OCR 时无需身份预检");
+        assertEquals(1, extractor.fullCalls);
         // Noop OCR：9 次示值都拿不到 → 应提示人工补录
         assertTrue(r.hasAlert("OCR_MISSED"));
         assertEquals(9, r.getReadings().size());
@@ -388,8 +410,10 @@ class RecognitionServiceTest {
         opt.setWeights(Arrays.asList(
                 new BigDecimal("200"), new BigDecimal("50"), new BigDecimal("10")));
 
+        StubFrameExtractor extractor = new StubFrameExtractor(
+                frames(tmp, "李一", "F001"));
         RecognitionResult r = new RecognitionService(
-                new StubFrameExtractor(frames(tmp, "李一", "F001")),
+                extractor,
                 new NoopOcrService(), 1, new CheckerCardOcrService("JY002"))
                 .recognize(new File("stub.mp4"), opt);
 
@@ -399,6 +423,8 @@ class RecognitionServiceTest {
         assertEquals("视频检验员身份和登录身份不匹配，不予校验", r.getBlockingMessage());
         assertTrue(r.getReadings().isEmpty(), "身份不匹配时应在示值识别前立即返回");
         assertFalse(r.hasAlert("OCR_MISSED"), "身份阻断时不应再提示示值未识别");
+        assertEquals(1, extractor.headCalls);
+        assertEquals(0, extractor.fullCalls, "身份卡不一致时不应抽完整视频");
     }
 
     @Test
@@ -446,6 +472,27 @@ class RecognitionServiceTest {
         assertTrue(result.hasAlert("BALANCE_NAMEPLATE_MISMATCH"));
         assertFalse(result.canCreateRecord());
         assertTrue(result.getBlockingMessage().contains("铭牌"));
+    }
+
+    @Test
+    @DisplayName("身份卡天平编号与所选天平不一致时在数字 OCR 前阻断")
+    void cardBalanceMismatchStopsBeforeReadings(@TempDir Path tmp) throws Exception {
+        RecognizeOptions opt = options(tmp, "李一", "F001",
+                Arrays.asList("F001", "F002", "F003"));
+        StubFrameExtractor extractor = new StubFrameExtractor(
+                frames(tmp, "李一", "F002"));
+        RecognitionResult result = new RecognitionService(
+                extractor,
+                new NoopOcrService(), 1, new StubCardOcrService())
+                .recognize(new File("stub.mp4"), opt);
+
+        assertTrue(result.hasAlert("BALANCE_MISMATCH"));
+        assertFalse(result.canCreateRecord());
+        assertTrue(result.getReadings().isEmpty());
+        assertTrue(result.getBlockingMessage().contains("F001"));
+        assertTrue(result.getBlockingMessage().contains("F002"));
+        assertEquals(1, extractor.headCalls);
+        assertEquals(0, extractor.fullCalls, "天平卡不一致时不应抽完整视频");
     }
 
     // ---------------- 辅助 ----------------

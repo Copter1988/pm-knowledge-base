@@ -22,6 +22,8 @@ import com.tpjy.service.video.VideoStorageService;
 import com.tpjy.service.speech.RecordingTimeService;
 import com.tpjy.dto.RecordingTimeResult;
 import com.tpjy.util.TpjyUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,6 +52,7 @@ import java.util.Map;
 @RequestMapping("/checker/record")
 public class RecordController {
 
+    private static final Logger log = LoggerFactory.getLogger(RecordController.class);
     private static final String S_RESULT = "recordResult";
     private static final String S_VIDEO = "recordVideo";
     private static final String S_BALANCE_ID = "recordBalanceId";
@@ -132,6 +135,13 @@ public class RecordController {
                 }
             }
 
+            result.setOriginalVideoName(stored.getOriginalName());
+            log.info("record upload original={} recordingTime={} source={} checker={}/{} "
+                            + "balance={}/{} blocking={}",
+                    stored.getOriginalName(), result.getRecordingTime(), result.getRecordingTimeSource(),
+                    result.getCheckerCardCode(), result.getExpectedCheckerCardCode(),
+                    result.getBalanceFromQr(), result.getEffectiveBalanceCode(),
+                    result.getBlockingMessage());
             session.setAttribute(S_RESULT, result);
             session.setAttribute(S_VIDEO, stored);
             session.setAttribute(S_BALANCE_ID, balanceId);
@@ -149,6 +159,8 @@ public class RecordController {
     public String submit(@RequestParam(value = "v", required = false) String[] values,
                          @RequestParam(value = "mt", required = false) String[] measureTimes,
                          @RequestParam(value = "recordingTime", required = false) String recordingTime,
+                         @RequestParam(value = "recordingTimeConfirmed", required = false,
+                                 defaultValue = "false") boolean recordingTimeConfirmed,
                          @RequestParam(value = "cleanOk", required = false) Integer cleanOk,
                          @RequestParam(value = "levelOk", required = false) Integer levelOk,
                          @RequestParam(value = "calibOk", required = false) String calibOk,
@@ -161,6 +173,9 @@ public class RecordController {
         try {
             if (result == null || video == null || balanceId == null) {
                 throw new BizException("核对信息已失效，请重新导入视频");
+            }
+            if (result.isRecordingTimeConflict() && !recordingTimeConfirmed) {
+                throw new BizException("人声日期与文件名冲突，请核对后勾选“确认采用人声日期”再提交");
             }
             if (recordingTime != null && !recordingTime.trim().isEmpty()
                     && !recordingTime.trim().equals(result.getRecordingTime())) {

@@ -42,6 +42,7 @@
                 <video class="video" th:if="${videoUrl != null}" th:src="${videoUrl}" controls preload="metadata"></video>
                 <p class="placeholder" th:if="${videoUrl == null}">视频暂不可回放。</p>
                 <div class="meta-list">
+                    <div><span>上传文件</span><b th:text="${result.originalVideoName ?: '-'}">-</b></div>
                     <div><span>视频号</span><b th:text="${result.videoNo ?: '-'}">-</b></div>
                     <div><span>校验日期</span><b th:text="${result.checkDate ?: '-'}">-</b></div>
                     <div><span>身份识别方式</span><b th:text="${result.identityMethod ?: '-'}">-</b></div>
@@ -114,6 +115,10 @@
                     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                         <input type="text" name="recordingTime" th:value="${result.recordingTime ?: ''}" placeholder="yyyy-MM-dd HH:mm:ss" style="max-width:260px">
                         <span class="muted" th:if="${result.recordingTimeSource != null}" th:text="|来源：${result.recordingTimeSource}|"></span>
+                        <label th:if="${result.recordingTimeConflict}" style="display:flex;gap:6px;align-items:center;color:#9a6700">
+                            <input type="checkbox" name="recordingTimeConfirmed" value="true" required>
+                            已确认采用人声识别日期
+                        </label>
                     </div>
                 </div>
                 <div class="condition-grid">

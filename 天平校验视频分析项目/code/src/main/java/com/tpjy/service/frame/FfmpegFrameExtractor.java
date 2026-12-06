@@ -63,6 +63,15 @@ public class FfmpegFrameExtractor implements FrameExtractor {
 
     @Override
     public List<Frame> extract(File video, File outputDir) throws Exception {
+        return extractInternal(video, outputDir, 0);
+    }
+
+    @Override
+    public List<Frame> extractHead(File video, File outputDir, int maxSeconds) throws Exception {
+        return extractInternal(video, outputDir, Math.max(1, maxSeconds));
+    }
+
+    private List<Frame> extractInternal(File video, File outputDir, int maxSeconds) throws Exception {
         if (video == null || !video.isFile()) {
             throw new IllegalArgumentException("视频文件不存在：" + video);
         }
@@ -79,9 +88,13 @@ public class FfmpegFrameExtractor implements FrameExtractor {
                 "-loglevel", "error",
                 "-i", video.getAbsolutePath(),
                 "-vf", "fps=" + fpsFilter,
-                "-q:v", "2",
-                new File(outputDir, "frame_%05d.jpg").getAbsolutePath()
+                "-q:v", "2"
         ));
+        if (maxSeconds > 0) {
+            cmd.add("-t");
+            cmd.add(String.valueOf(maxSeconds));
+        }
+        cmd.add(new File(outputDir, "frame_%05d.jpg").getAbsolutePath());
 
         Process process;
         try {

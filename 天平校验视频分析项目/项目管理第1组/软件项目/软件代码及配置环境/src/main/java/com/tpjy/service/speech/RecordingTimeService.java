@@ -12,8 +12,8 @@ import java.util.Date;
 
 /**
  * 合并录制时间来源：
- * 人工确认 > 合法且无冲突的人声识别 > 视频文件名 > 视频元数据。
- * 人声日期与文件名冲突时保留文件名并提示人工确认，避免误识别污染校验日期。
+ * 人工确认 > 合法人声识别 > 视频文件名 > 视频元数据。
+ * 人声日期与文件名冲突时仍优先采用人声日期，但必须由操作员显式确认。
  */
 public class RecordingTimeService {
 
@@ -58,15 +58,7 @@ public class RecordingTimeService {
         LocalDateTime finalTime;
         String source;
         LocalDate filenameDate = filename == null ? null : filename.toLocalDate();
-        if (speechDate != null && filenameDate != null
-                && !speechDate.equals(filenameDate)) {
-            // 文件名是视频拍摄时的可靠日期锚点。人声日期只要冲突就不自动采用，
-            // 避免 11-24 被误识别成 11-25 后污染校验日期；原语音文字仍保留供追溯。
-            finalTime = filename;
-            source = "文件名（人声日期冲突，未自动采用）";
-            result.setWarning("人声日期 " + speechDate + " 与文件名日期 "
-                    + filenameDate + " 冲突，已保留文件名日期，请人工确认");
-        } else if (speechDate != null) {
+        if (speechDate != null) {
             LocalTime speechTime = ChineseDateTimeParser.parseTime(speechText);
             if (speechTime != null) {
                 finalTime = LocalDateTime.of(speechDate, speechTime);
@@ -80,6 +72,11 @@ public class RecordingTimeService {
             } else {
                 finalTime = LocalDateTime.of(speechDate, LocalTime.MIDNIGHT);
                 source = "人声识别（缺具体时间）";
+            }
+            if (filenameDate != null && !speechDate.equals(filenameDate)) {
+                result.setSpeechDateConflict(true);
+                result.setWarning("人声日期 " + speechDate + " 与文件名日期 "
+                        + filenameDate + " 冲突；系统优先采用人声日期，请勾选确认后提交");
             }
         } else if (filename != null) {
             finalTime = filename;
@@ -132,6 +129,7 @@ public class RecordingTimeService {
         target.setRecordingTimeRawText(recording.getRawText());
         target.setRecordingTimeOriginal(recording.getOriginalText());
         target.setRecordingTimeWarning(recording.getWarning());
+        target.setRecordingTimeConflict(recording.isSpeechDateConflict());
         if (recording.getWarning() != null && !recording.getWarning().trim().isEmpty()) {
             target.addAlert("RECORDING_TIME_WARNING", "WARN", recording.getWarning(), null);
         }

@@ -489,7 +489,7 @@ def main():
         expected_checker and checker_code and expected_checker != checker_code)
     profile_fallback = False
     profile_partial = False
-    if early_checker_mismatch:
+    if early_checker_mismatch or not reading_images or not levels:
         readings, observations = [], []
     else:
         # 卡片 OCR 与数字 OCR 使用独立引擎，避免卡片全图处理后影响数字识别状态。

@@ -222,8 +222,16 @@ public class DataInitializer implements CommandLineRunner {
             f2.setWeightL3(new BigDecimal("10"));
             balanceMapper.insert(f2);
         }
-        ensureF003();
         restoreDemoBalanceSeeds();
+        ensureMissingDemoBalance(1L, "F001", "SJS2605002", 2,
+                "120g", "0.1mg", "41g", "0.01mg", "自动触发", 2L, 4L,
+                "100", "20", "2", "2026-10-19 20:05:47");
+        ensureMissingDemoBalance(2L, "F002", "DZTP170911C", 1,
+                "220g", "0.1mg", null, null, "手动触发", 1L, 5L,
+                "200", "50", "10", "2026-10-19 20:05:47");
+        ensureMissingDemoBalance(4L, "F003", "DZTP131209A", 1,
+                "220g", "0.1mg", null, null, "手动触发", 1L, 3L,
+                "200", "50", "10", "2026-11-26 22:28:09");
         log.info("已初始化天平主数据：F001、F002、F003");
     }
 
@@ -404,55 +412,68 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     /**
-     * 有一段种子数据把 F001/F002 的量程、唯一号和砝码盒对调了。
-     * 这里只纠正“明确是旧种子值”的记录，不覆盖管理员后来手工维护的其它设备。
+     * 按设备唯一号规范化三台演示天平的编号、量程、砝码盒和精度。
+     * 仅处理 SJS2605002 / DZTP170911C / DZTP131209A，不触碰管理员维护的其它设备。
      *
      * <p>实拍视频：F001 = 赛多利斯浅色屏 120g/41g（100/20/2g）；
      * F002 = 梅特勒彩色屏 220g（200/50/10g）。
      */
     private void restoreDemoBalanceSeeds() {
-        jdbcTemplate.update("UPDATE balance SET unique_no = ? WHERE balance_code = ? AND unique_no = ?",
-                "__RST_F001__", "F001", "DZTP170911C");
-        jdbcTemplate.update("UPDATE balance SET unique_no = ? WHERE balance_code = ? AND unique_no = ?",
-                "__RST_F002__", "F002", "SJS2605002");
+        // 先临时腾空编号，避免管理员误改后 F001/F002 与唯一约束冲突。
+        jdbcTemplate.update("UPDATE balance SET balance_code = CONCAT('__RST_', id) "
+                + "WHERE unique_no IN ('SJS2605002', 'DZTP170911C', 'DZTP131209A')");
+        jdbcTemplate.update("UPDATE balance SET balance_code = 'F001' WHERE unique_no = 'SJS2605002'");
+        jdbcTemplate.update("UPDATE balance SET balance_code = 'F002' WHERE unique_no = 'DZTP170911C'");
+        jdbcTemplate.update("UPDATE balance SET balance_code = 'F003' WHERE unique_no = 'DZTP131209A'");
 
-        jdbcTemplate.update("UPDATE balance SET unique_no = ?, range_count = 2, "
+        jdbcTemplate.update("UPDATE balance SET range_count = 2, "
                         + "range1 = ?, range1_precision = ?, range2 = ?, range2_precision = ?, "
                         + "internal_calib = ?, check_freq = ?, weight_box_id = 2, "
                         + "weight_l1 = ?, weight_l2 = ?, weight_l3 = ? "
-                        + "WHERE balance_code = ? AND unique_no = ?",
-                "SJS2605002", "120g", "0.1mg", "41g", "0.01mg", "自动触发", "每天",
+                        + "WHERE unique_no = ?",
+                "120g", "0.1mg", "41g", "0.01mg", "自动触发", "每天",
                 new BigDecimal("100"), new BigDecimal("20"), new BigDecimal("2"),
-                "F001", "__RST_F001__");
-        jdbcTemplate.update("UPDATE balance SET unique_no = ?, range_count = 1, "
+                "SJS2605002");
+        jdbcTemplate.update("UPDATE balance SET range_count = 1, "
                         + "range1 = ?, range1_precision = ?, range2 = NULL, range2_precision = NULL, "
                         + "internal_calib = ?, check_freq = ?, weight_box_id = 1, "
                         + "weight_l1 = ?, weight_l2 = ?, weight_l3 = ? "
-                        + "WHERE balance_code = ? AND unique_no = ?",
-                "DZTP170911C", "220g", "0.1mg", "手动触发", "每天",
+                        + "WHERE unique_no = ?",
+                "220g", "0.1mg", "手动触发", "每天",
                 new BigDecimal("200"), new BigDecimal("50"), new BigDecimal("10"),
-                "F002", "__RST_F002__");
+                "DZTP170911C");
     }
 
-    private void ensureF003() {
-        Long count = balanceMapper.selectCount(
-                new QueryWrapper<Balance>().eq("balance_code", "F003"));
-        if (count != null && count > 0) {
+    /**
+     * 演示主数据被误删时按原主键恢复，保证历史 calibration_record.balance_id 能重新关联。
+     * 若主键或编号已被其他设备占用，则只记录警告，不冒险覆盖用户数据。
+     */
+    private void ensureMissingDemoBalance(Long id, String code, String uniqueNo, int rangeCount,
+                                          String range1, String range1Precision,
+                                          String range2, String range2Precision,
+                                          String internalCalib, Long weightBoxId, Long screenProfileId,
+                                          String weightL1, String weightL2, String weightL3,
+                                          String createdAt) {
+        Long byUnique = balanceMapper.selectCount(
+                new QueryWrapper<Balance>().eq("unique_no", uniqueNo));
+        if (byUnique != null && byUnique > 0) {
             return;
         }
-        Balance f3 = new Balance();
-        f3.setBalanceCode("F003");
-        f3.setDept("化学室");
-        f3.setUniqueNo("DZTP131209A");
-        f3.setRangeCount(1);
-        f3.setRange1("220g");
-        f3.setRange1Precision("0.1mg");
-        f3.setInternalCalib("手动触发");
-        f3.setCheckFreq("每天");
-        f3.setWeightBoxId(1L);
-        f3.setWeightL1(new BigDecimal("200"));
-        f3.setWeightL2(new BigDecimal("50"));
-        f3.setWeightL3(new BigDecimal("10"));
-        balanceMapper.insert(f3);
+        Long byCode = balanceMapper.selectCount(
+                new QueryWrapper<Balance>().eq("balance_code", code));
+        if ((byCode != null && byCode > 0) || balanceMapper.selectById(id) != null) {
+            log.warn("演示天平 {} 缺失，但原编号或主键已被占用，跳过自动恢复", code);
+            return;
+        }
+        jdbcTemplate.update("INSERT INTO balance "
+                        + "(id, balance_code, dept, unique_no, range_count, range1, range1_precision, "
+                        + "range2, range2_precision, internal_calib, check_freq, weight_box_id, "
+                        + "screen_profile_id, weight_l1, weight_l2, weight_l3, created_at) "
+                        + "VALUES (?, ?, '化学室', ?, ?, ?, ?, ?, ?, ?, '每天', ?, ?, ?, ?, ?, ?)",
+                id, code, uniqueNo, rangeCount, range1, range1Precision,
+                range2, range2Precision, internalCalib, weightBoxId, screenProfileId,
+                new BigDecimal(weightL1), new BigDecimal(weightL2), new BigDecimal(weightL3),
+                createdAt);
+        log.info("已恢复误删的演示天平 {}（id={}）", code, id);
     }
 }

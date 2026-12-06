@@ -12,6 +12,8 @@ public class RecordingTimeResult {
     private String warning;
     private String originalText;
     private String originalSource;
+    /** 人声日期与文件名日期冲突，需要人工显式确认。 */
+    private boolean speechDateConflict;
 
     public java.util.Date getDateTime() {
         return dateTime;
@@ -83,5 +85,13 @@ public class RecordingTimeResult {
 
     public void setOriginalSource(String originalSource) {
         this.originalSource = originalSource;
+    }
+
+    public boolean isSpeechDateConflict() {
+        return speechDateConflict;
+    }
+
+    public void setSpeechDateConflict(boolean speechDateConflict) {
+        this.speechDateConflict = speechDateConflict;
     }
 }

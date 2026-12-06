@@ -38,6 +38,8 @@ TASKS = [
          date(2026, 11, 26), date(2026, 11, 29), "done"),
     Task("甲部分合并回归", date(2026, 11, 30), date(2026, 12, 5),
          date(2026, 11, 30), date(2026, 12, 5), "done"),
+    Task("验收口径复核", date(2026, 12, 6), date(2026, 12, 6),
+         date(2026, 12, 6), date(2026, 12, 6), "done"),
     Task("部署与回滚演练", date(2026, 11, 24), date(2026, 11, 26),
          date(2026, 12, 3), date(2026, 12, 4), "forecast"),
     Task("文档与汇报视频", date(2026, 11, 26), date(2026, 11, 27),
@@ -52,7 +54,7 @@ FORECAST_COLOR = "#F59E0B"
 GRID_COLOR = "#E5E7EB"
 TEXT_COLOR = "#1F2937"
 MUTED_COLOR = "#64748B"
-TODAY = date(2026, 12, 5)
+TODAY = date(2026, 12, 6)
 
 
 def add_weekend_shading(ax: plt.Axes, start: date, end: date) -> None:
@@ -116,7 +118,7 @@ def main() -> None:
     ax.set_xlim(chart_start, chart_end)
 
     ax.axvline(TODAY, color="#DC2626", linewidth=1.8, linestyle="--", zorder=5)
-    ax.text(TODAY, -0.54, "数据截止 12-05",
+    ax.text(TODAY, -0.54, "数据截止 12-06",
             color="#B91C1C", fontsize=9.2, va="top", ha="center",
             bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=1.4))
 
@@ -158,7 +160,7 @@ def main() -> None:
                  x=0.06, y=0.985, ha="left", fontsize=20, fontweight="bold",
                  color=TEXT_COLOR)
     fig.text(0.06, 0.932,
-             "截至 2026-12-05｜甲部分合并回归完成（9f6a98a）｜M5 12-04（周五）/ M6 12-10 / M7 待定｜96 Java + 6 OCR tests 全部通过",
+             "截至 2026-12-06｜QA-005 验收口径复核完成｜M5 12-04 / M6 12-10 / M7 待定｜100 Java + 6 OCR tests 全部通过",
              fontsize=10.5, color=MUTED_COLOR, ha="left")
     fig.text(0.06, 0.018,
              "说明：计划条与对应实际/预测条上下排布；橙色斜纹表示尚未完成，日期以工作日计划为基准展示。",
@@ -166,7 +168,7 @@ def main() -> None:
 
     fig.subplots_adjust(left=0.19, right=0.89, top=0.855, bottom=0.08)
 
-    output = Path(__file__).resolve().parents[1] / "项目进度甘特图_计划与实际_2026-12-05.png"
+    output = Path(__file__).resolve().parents[1] / "项目进度甘特图_计划与实际_2026-12-06.png"
     fig.savefig(output, dpi=220, facecolor="white", bbox_inches="tight")
     plt.close(fig)
     print(output)

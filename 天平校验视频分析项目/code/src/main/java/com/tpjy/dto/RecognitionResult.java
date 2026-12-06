@@ -7,6 +7,8 @@ import java.util.List;
 public class RecognitionResult {
 
     private String videoPath;
+    /** 浏览器上传时的原始文件名，用于核对日期来源和避免文件选错。 */
+    private String originalVideoName;
     /** 视频号，形如 V-20260629-0043。 */
     private String videoNo;
     /** 校验日期（= 视频开始拍摄时间，分钟级），yyyy-MM-dd HH:mm。 */
@@ -20,6 +22,8 @@ public class RecognitionResult {
     /** 人工确认前的原始时间。 */
     private String recordingTimeOriginal;
     private String recordingTimeWarning;
+    /** 人工确认前，人声日期与文件名日期存在冲突。 */
+    private boolean recordingTimeConflict;
     /** 视频里识别到的人员（人员卡 PERSON:姓名）。 */
     private String personFromQr;
     /** 视频里识别到的天平编号（天平卡 BALANCE:编号）。 */
@@ -132,6 +136,14 @@ public class RecognitionResult {
         this.videoPath = videoPath;
     }
 
+    public String getOriginalVideoName() {
+        return originalVideoName;
+    }
+
+    public void setOriginalVideoName(String originalVideoName) {
+        this.originalVideoName = originalVideoName;
+    }
+
     public String getVideoNo() {
         return videoNo;
     }
@@ -186,6 +198,14 @@ public class RecognitionResult {
 
     public void setRecordingTimeWarning(String recordingTimeWarning) {
         this.recordingTimeWarning = recordingTimeWarning;
+    }
+
+    public boolean isRecordingTimeConflict() {
+        return recordingTimeConflict;
+    }
+
+    public void setRecordingTimeConflict(boolean recordingTimeConflict) {
+        this.recordingTimeConflict = recordingTimeConflict;
     }
 
     public String getPersonFromQr() {
