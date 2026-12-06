@@ -112,8 +112,8 @@ public class CheckerController {
 
             RecognitionResult result = recognitionService.recognize(stored.getFile(), opt);
             recordingTimeService.apply(result, recording);
-            result.setCheckDate(TpjyUtils.formatDate(recording.getDateTime() == null
-                    ? stored.getStoredAt() : recording.getDateTime()));
+            // 校验日期取本次导入时间；视频录制时间单独保存在 recordingTime 中。
+            result.setCheckDate(TpjyUtils.formatDate(stored.getStoredAt()));
             result.checkSelectedBalance(balance.getBalanceCode());
             model.addAttribute("result", result);
             model.addAttribute("storedVideo", stored);
@@ -168,6 +168,9 @@ public class CheckerController {
             } catch (Exception e) {
                 model.addAttribute("error", e.getMessage());
             }
+        } else {
+            model.addAttribute("records",
+                    queryService.page(null, null, null, null, false, 1, 200).getList());
         }
         return "checker/curve";
     }

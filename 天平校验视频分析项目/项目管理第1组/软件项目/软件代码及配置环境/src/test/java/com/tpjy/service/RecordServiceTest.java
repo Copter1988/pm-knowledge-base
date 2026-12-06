@@ -68,7 +68,7 @@ class RecordServiceTest {
         Balance balance = balanceMapper.selectOne(new QueryWrapper<Balance>().eq("balance_code", "F001"));
         SysUser checker = userMapper.selectOne(new QueryWrapper<SysUser>().eq("username", "liyi"));
 
-        RecognitionResult result = resultOf("李一", "F001", "2026-06-29 10:13");
+        RecognitionResult result = resultOf("李一", "F001", "2026-07-02 09:30");
         result.setScreenProfileId(9L);
         result.setScreenProfileKey("TEST_PROFILE");
         result.setScreenProfileName("测试屏幕");
@@ -89,8 +89,11 @@ class RecordServiceTest {
         assertNotNull(record.getId(), "记录应落库并回填主键");
         assertEquals(Constants.STATUS_PENDING, record.getStatus(), "提交后状态应为待复核");
         assertEquals(balance.getId(), record.getBalanceId(), "应绑定所选天平");
-        assertTrue(record.getRecordNo().matches("JY20260629-\\d{3}"),
+        assertTrue(record.getRecordNo().matches("JY20260702-\\d{3}"),
                 "记录号应符合 JY+yyyyMMdd+3位流水，实际：" + record.getRecordNo());
+        assertEquals("2026-07-02 09:30",
+                new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm")
+                        .format(record.getCheckDate()), "校验日期应使用导入时间");
         assertEquals("测试屏幕", record.getScreenProfileName(), "应保存屏幕配置名称快照");
         assertEquals(3, record.getScreenProfileVersion().intValue(), "应保存屏幕配置版本快照");
         assertEquals("人声识别 + 文件名补全时间", record.getRecordingTimeSource(),

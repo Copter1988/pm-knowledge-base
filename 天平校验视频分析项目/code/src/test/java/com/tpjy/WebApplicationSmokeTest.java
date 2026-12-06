@@ -182,6 +182,17 @@ class WebApplicationSmokeTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("称重值趋势图")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("50000.3 mg")));
 
+        MvcResult checkerLogin = mvc.perform(post("/login")
+                        .param("username", "liyi")
+                        .param("password", "123456"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+        mvc.perform(get("/checker/curve")
+                        .session((org.springframework.mock.web.MockHttpSession)
+                                checkerLogin.getRequest().getSession(false)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("JY20261019-777")));
+
         mvc.perform(get("/reviewer/export/pdf")
                         .param("recordId", String.valueOf(record.getId()))
                         .session((org.springframework.mock.web.MockHttpSession) session))
