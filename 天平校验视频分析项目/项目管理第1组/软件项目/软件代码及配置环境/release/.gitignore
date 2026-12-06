@@ -1,0 +1,3 @@
+# GitHub rejects files larger than 100 MiB. The compressed archive is tracked instead.
+ffmpeg/ffmpeg.exe
+ffmpeg/README.txt
