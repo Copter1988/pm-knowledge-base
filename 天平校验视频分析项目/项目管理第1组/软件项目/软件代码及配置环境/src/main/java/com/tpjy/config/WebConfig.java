@@ -17,8 +17,8 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(loginInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/login", "/logout", "/css/**", "/js/**", "/echarts/**",
-                        "/bootstrap/**", "/error");
+                .excludePathPatterns("/login", "/logout", "/css/**", "/js/**", "/fonts/**",
+                        "/echarts/**", "/bootstrap/**", "/error");
     }
 
     /** 把磁盘 upload 目录映射为 /upload/** 静态资源（视频回放、图片）。 */

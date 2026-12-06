@@ -21,6 +21,9 @@ public class CardOcrResult {
     private String rawText;
     private String method;
     private boolean available;
+    private boolean screenProfileUsed;
+    private boolean screenProfileFallback;
+    private String screenProfileMessage;
     private List<AutoReading> autoReadings = new ArrayList<AutoReading>();
 
     public static CardOcrResult unavailable() {
@@ -144,6 +147,30 @@ public class CardOcrResult {
 
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public boolean isScreenProfileUsed() {
+        return screenProfileUsed;
+    }
+
+    public void setScreenProfileUsed(boolean screenProfileUsed) {
+        this.screenProfileUsed = screenProfileUsed;
+    }
+
+    public boolean isScreenProfileFallback() {
+        return screenProfileFallback;
+    }
+
+    public void setScreenProfileFallback(boolean screenProfileFallback) {
+        this.screenProfileFallback = screenProfileFallback;
+    }
+
+    public String getScreenProfileMessage() {
+        return screenProfileMessage;
+    }
+
+    public void setScreenProfileMessage(String screenProfileMessage) {
+        this.screenProfileMessage = screenProfileMessage;
     }
 
     public List<AutoReading> getAutoReadings() {

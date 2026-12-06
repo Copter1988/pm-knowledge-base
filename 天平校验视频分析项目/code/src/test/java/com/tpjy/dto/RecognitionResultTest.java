@@ -35,4 +35,16 @@ class RecognitionResultTest {
         assertTrue(result.getBlockingMessage().contains("F002"));
         assertTrue(result.getBlockingMessage().contains("F001"));
     }
+
+    @Test
+    @DisplayName("铭牌规格与所选天平不一致时阻断，覆盖重复 F002 卡号场景")
+    void nameplateMismatchBlocked() {
+        RecognitionResult result = new RecognitionResult();
+        result.setEffectivePersonName("李一");
+        result.setEffectiveBalanceCode("F002");
+        result.addAlert("BALANCE_NAMEPLATE_MISMATCH", "ERROR",
+                "铭牌量程与数据库不一致", null);
+
+        assertFalse(result.canCreateRecord());
+    }
 }

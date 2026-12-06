@@ -43,6 +43,7 @@ import java.util.Map;
 public class RecordService {
 
     private static final String DATE_TIME = "yyyy-MM-dd HH:mm";
+    private static final String DATE_TIME_SECONDS = "yyyy-MM-dd HH:mm:ss";
 
     private final CalibrationRecordMapper recordMapper;
     private final ReadingMapper readingMapper;
@@ -121,10 +122,30 @@ public class RecordService {
         if (checkDate == null) {
             checkDate = new Date();
         }
+        Date recordingTime = parseDateTime(result.getRecordingTime(), DATE_TIME_SECONDS);
+        if (recordingTime == null) {
+            recordingTime = parseDateTime(result.getRecordingTime());
+        }
+        if (recordingTime == null) {
+            recordingTime = checkDate;
+        }
+        Date originalRecordingTime = parseDateTime(result.getRecordingTimeOriginal(), DATE_TIME_SECONDS);
+        if (originalRecordingTime == null) {
+            originalRecordingTime = parseDateTime(result.getRecordingTimeOriginal());
+        }
 
         CalibrationRecord record = new CalibrationRecord();
         record.setBalanceId(balanceId);
         record.setCheckDate(checkDate);
+        record.setRecordingTime(recordingTime);
+        record.setRecordingTimeSource(blankToNull(result.getRecordingTimeSource()));
+        record.setRecordingTimeRawText(blankToNull(result.getRecordingTimeRawText()));
+        record.setRecordingTimeOriginal(originalRecordingTime == null ? recordingTime : originalRecordingTime);
+        record.setScreenProfileId(result.getScreenProfileId());
+        record.setScreenProfileKey(result.getScreenProfileKey());
+        record.setScreenProfileName(result.getScreenProfileName());
+        record.setScreenProfileVersion(result.getScreenProfileVersion());
+        record.setScreenProfileFallback(Boolean.TRUE.equals(result.getScreenProfileFallback()) ? 1 : 0);
         record.setCleanOk(cleanOk ? 1 : 0);
         record.setLevelOk(levelOk ? 1 : 0);
         record.setInternalCalibOk(calibOk);
@@ -308,11 +329,15 @@ public class RecordService {
     }
 
     private Date parseDateTime(String text) {
+        return parseDateTime(text, DATE_TIME);
+    }
+
+    private Date parseDateTime(String text, String pattern) {
         if (text == null || text.trim().isEmpty()) {
             return null;
         }
         try {
-            SimpleDateFormat fmt = new SimpleDateFormat(DATE_TIME);
+            SimpleDateFormat fmt = new SimpleDateFormat(pattern);
             fmt.setLenient(false);
             return fmt.parse(text.trim());
         } catch (Exception e) {

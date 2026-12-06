@@ -23,6 +23,19 @@ public class RecordDetail {
     private String rangeText;
     private String precisionText;
     private String checkDate;
+    /** 视频录制时间（最终确认值）。 */
+    private String recordingTime;
+    private String recordingTimeSource;
+    private String recordingTimeRawText;
+    private String recordingTimeOriginal;
+    /** 识别时使用的屏幕型号配置快照。 */
+    private Long screenProfileId;
+    private String screenProfileKey;
+    private String screenProfileName;
+    private Integer screenProfileVersion;
+    private Boolean screenProfileFallback;
+    private String screenProfileText;
+    private String screenProfileSourceText;
     /** 1 是 / 0 否。 */
     private Integer cleanOk;
     private Integer levelOk;
@@ -38,6 +51,8 @@ public class RecordDetail {
     private CurveData curve;
     /** 识别值改动留痕（原值 → 确认值），用于详情页留痕区。 */
     private List<String> traces = new ArrayList<String>();
+    /** 管理员启用的记录模板补充字段。 */
+    private List<TemplateFieldView> templateFields = new ArrayList<TemplateFieldView>();
 
     public String getCleanText() {
         return yesNo(cleanOk);
@@ -142,6 +157,94 @@ public class RecordDetail {
         this.checkDate = checkDate;
     }
 
+    public String getRecordingTime() {
+        return recordingTime;
+    }
+
+    public void setRecordingTime(String recordingTime) {
+        this.recordingTime = recordingTime;
+    }
+
+    public String getRecordingTimeSource() {
+        return recordingTimeSource;
+    }
+
+    public void setRecordingTimeSource(String recordingTimeSource) {
+        this.recordingTimeSource = recordingTimeSource;
+    }
+
+    public String getRecordingTimeRawText() {
+        return recordingTimeRawText;
+    }
+
+    public void setRecordingTimeRawText(String recordingTimeRawText) {
+        this.recordingTimeRawText = recordingTimeRawText;
+    }
+
+    public String getRecordingTimeOriginal() {
+        return recordingTimeOriginal;
+    }
+
+    public void setRecordingTimeOriginal(String recordingTimeOriginal) {
+        this.recordingTimeOriginal = recordingTimeOriginal;
+    }
+
+    public Long getScreenProfileId() {
+        return screenProfileId;
+    }
+
+    public void setScreenProfileId(Long screenProfileId) {
+        this.screenProfileId = screenProfileId;
+    }
+
+    public String getScreenProfileKey() {
+        return screenProfileKey;
+    }
+
+    public void setScreenProfileKey(String screenProfileKey) {
+        this.screenProfileKey = screenProfileKey;
+    }
+
+    public String getScreenProfileName() {
+        return screenProfileName;
+    }
+
+    public void setScreenProfileName(String screenProfileName) {
+        this.screenProfileName = screenProfileName;
+    }
+
+    public Integer getScreenProfileVersion() {
+        return screenProfileVersion;
+    }
+
+    public void setScreenProfileVersion(Integer screenProfileVersion) {
+        this.screenProfileVersion = screenProfileVersion;
+    }
+
+    public Boolean getScreenProfileFallback() {
+        return screenProfileFallback;
+    }
+
+    public void setScreenProfileFallback(Boolean screenProfileFallback) {
+        this.screenProfileFallback = screenProfileFallback;
+    }
+
+    public String getScreenProfileText() {
+        return screenProfileText;
+    }
+
+    public void setScreenProfileText(String screenProfileText) {
+        this.screenProfileText = screenProfileText;
+    }
+
+    public String getScreenProfileSourceText() {
+        return screenProfileSourceText;
+    }
+
+    public void setScreenProfileSourceText(String screenProfileSourceText) {
+        this.screenProfileSourceText = screenProfileSourceText;
+    }
+
     public Integer getCleanOk() {
         return cleanOk;
     }
@@ -220,5 +323,13 @@ public class RecordDetail {
 
     public void setTraces(List<String> traces) {
         this.traces = traces;
+    }
+
+    public List<TemplateFieldView> getTemplateFields() {
+        return templateFields;
+    }
+
+    public void setTemplateFields(List<TemplateFieldView> templateFields) {
+        this.templateFields = templateFields;
     }
 }

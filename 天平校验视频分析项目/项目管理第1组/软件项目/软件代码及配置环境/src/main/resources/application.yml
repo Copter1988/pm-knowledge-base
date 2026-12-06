@@ -1,5 +1,6 @@
 server:
   port: 8080
+  address: 0.0.0.0
   servlet:
     session:
       tracking-modes: cookie   # 只用 cookie 追踪会话，禁用 URL 重写（避免 /;jsessionid= 导致 404）
@@ -44,12 +45,18 @@ app:
   video-keep-days: 7
   limit-rate: "0.0005"
   big-deviation-rate: "0.01"
-  pdf-font-path: /fonts/simhei.ttf
+  pdf-font-path: /fonts/NotoSansSC.ttf
   cli-output-dir: ./out
   card-ocr-enabled: true
   ocr-python-path: ./.ocr-venv/Scripts/python.exe
   ocr-worker-path: ./scripts/local_ocr_worker.py
-  card-ocr-max-frames: 18
+  card-ocr-max-frames: 30
   numeric-ocr-max-frames: 320
   card-ocr-window-seconds: 75
-  card-ocr-timeout-seconds: 150
+  card-ocr-timeout-seconds: 240
+  speech-recognition-enabled: true
+  speech-python-path: ./.ocr-venv/Scripts/python.exe
+  speech-worker-path: ./scripts/local_speech_worker.py
+  speech-model-path: ./models/vosk-model-small-cn-0.22
+  speech-max-seconds: 30
+  speech-timeout-seconds: 90

@@ -12,7 +12,8 @@ import java.util.Date;
 
 /**
  * 合并录制时间来源：
- * 人工确认 > 人声识别 > 视频文件名 > 视频元数据。
+ * 人工确认 > 合法且无冲突的人声识别 > 视频文件名 > 视频元数据。
+ * 人声日期与文件名冲突时保留文件名并提示人工确认，避免误识别污染校验日期。
  */
 public class RecordingTimeService {
 
@@ -34,36 +35,45 @@ public class RecordingTimeService {
 
         LocalSpeechRecognitionService.Result speech = speechService.recognize(video);
         LocalDate speechDate = null;
+        String speechWarning = null;
         String speechText = speech.isAvailable() ? speech.getText() : null;
         if (speech.isAvailable() && speechText != null) {
             speechDate = ChineseDateTimeParser.parseDate(speechText,
                     fallback == null ? LocalDate.now() : fallback.toLocalDate());
+            if (speechDate != null && !isPlausibleDate(speechDate)) {
+                speechWarning = "人声识别日期 " + speechDate
+                        + " 不合理，未自动采用，请人工确认";
+                speechDate = null;
+            }
         }
 
         RecordingTimeResult result = new RecordingTimeResult();
         result.setSpeechText(speechText);
         result.setSpeechRecognized(speechDate != null);
         result.setRawText(speechText);
+        if (speechWarning != null) {
+            result.setWarning(speechWarning);
+        }
 
         LocalDateTime finalTime;
         String source;
-        if (speechDate != null) {
+        LocalDate filenameDate = filename == null ? null : filename.toLocalDate();
+        if (speechDate != null && filenameDate != null
+                && !speechDate.equals(filenameDate)) {
+            // 文件名是视频拍摄时的可靠日期锚点。人声日期只要冲突就不自动采用，
+            // 避免 11-24 被误识别成 11-25 后污染校验日期；原语音文字仍保留供追溯。
+            finalTime = filename;
+            source = "文件名（人声日期冲突，未自动采用）";
+            result.setWarning("人声日期 " + speechDate + " 与文件名日期 "
+                    + filenameDate + " 冲突，已保留文件名日期，请人工确认");
+        } else if (speechDate != null) {
             LocalTime speechTime = ChineseDateTimeParser.parseTime(speechText);
             if (speechTime != null) {
                 finalTime = LocalDateTime.of(speechDate, speechTime);
                 source = "人声识别";
             } else if (filename != null) {
-                LocalDate filenameDate = filename.toLocalDate();
-                if (filenameDate.equals(speechDate)) {
-                    finalTime = LocalDateTime.of(speechDate, filename.toLocalTime());
-                    source = "人声识别 + 文件名补全时间";
-                } else {
-                    // 按业务规则，人声日期优先；文件名只负责补足时分秒。
-                    finalTime = LocalDateTime.of(speechDate, filename.toLocalTime());
-                    source = "人声识别 + 文件名补全时间";
-                    result.setWarning("人声日期 " + speechDate + " 与文件名日期 "
-                            + filenameDate + " 不一致，已采用人声识别日期，请人工确认");
-                }
+                finalTime = LocalDateTime.of(speechDate, filename.toLocalTime());
+                source = "人声识别 + 文件名补全时间";
             } else if (fallback != null) {
                 finalTime = LocalDateTime.of(speechDate, fallback.toLocalTime());
                 source = "人声识别 + 视频元数据补全时间";
@@ -97,6 +107,19 @@ public class RecordingTimeService {
         result.setOriginalText(result.getText());
         result.setOriginalSource(source);
         return result;
+    }
+
+    /**
+     * 本地语音模型可能把年份或月份听错。这里先做基本范围校验，
+     * 再以文件名日期作为冲突锚点；不是用“看起来像日期”替代真实校验。
+     */
+    private static boolean isPlausibleDate(LocalDate value) {
+        if (value == null) {
+            return false;
+        }
+        int year = LocalDate.now().getYear();
+        return value.getYear() >= 2000 && value.getYear() <= year + 1
+                && !value.isAfter(LocalDate.now().plusDays(31));
     }
 
     /** 将识别结果写入 RecognitionResult，便于核对页和后续落库。 */

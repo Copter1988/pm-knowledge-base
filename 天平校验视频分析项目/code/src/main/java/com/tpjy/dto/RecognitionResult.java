@@ -87,6 +87,7 @@ public class RecognitionResult {
                 && !hasAlert("CHECKER_MISMATCH")
                 && !hasAlert("CHECKER_CARD_UNCONFIGURED")
                 && !hasAlert("BALANCE_MISMATCH")
+                && !hasAlert("BALANCE_NAMEPLATE_MISMATCH")
                 && effectivePersonName != null && !effectivePersonName.trim().isEmpty()
                 && effectiveBalanceCode != null && !effectiveBalanceCode.trim().isEmpty();
     }

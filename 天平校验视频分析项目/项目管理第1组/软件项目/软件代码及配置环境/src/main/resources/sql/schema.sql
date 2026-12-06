@@ -18,8 +18,36 @@ CREATE TABLE IF NOT EXISTS sys_user (
 CREATE TABLE IF NOT EXISTS weight_box (
   id      BIGINT AUTO_INCREMENT PRIMARY KEY,
   box_no  VARCHAR(10) NOT NULL,
+  weight_L1 DECIMAL(12,4),
+  weight_L2 DECIMAL(12,4),
+  weight_L3 DECIMAL(12,4),
   remark  VARCHAR(200),
   UNIQUE KEY uk_box_no (box_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 2.1 天平屏幕型号配置（同一 profile_key 保留多个版本）
+CREATE TABLE IF NOT EXISTS screen_profile (
+  id                     BIGINT AUTO_INCREMENT PRIMARY KEY,
+  profile_key            VARCHAR(50)  NOT NULL,
+  version_no             INT          NOT NULL,
+  display_name           VARCHAR(100) NOT NULL,
+  brand                  VARCHAR(50),
+  model                  VARCHAR(100),
+  roi_x                  DECIMAL(6,3),
+  roi_y                  DECIMAL(6,3),
+  roi_width              DECIMAL(6,3),
+  roi_height             DECIMAL(6,3),
+  preprocess_mode        VARCHAR(30)  DEFAULT 'GENERIC',
+  expected_decimal_digits INT,
+  allow_mg               TINYINT      DEFAULT 1,
+  stable_mode            VARCHAR(30)  DEFAULT 'AUTO',
+  stable_seconds         INT          DEFAULT 2,
+  active                 TINYINT      DEFAULT 1,
+  effective_from         DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  effective_to           DATETIME,
+  remark                 VARCHAR(500),
+  created_at             DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_profile_version (profile_key, version_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 3. 天平主数据（对应「天平清单」）
@@ -36,6 +64,7 @@ CREATE TABLE IF NOT EXISTS balance (
   internal_calib   VARCHAR(20),
   check_freq       VARCHAR(20),
   weight_box_id    BIGINT,
+  screen_profile_id BIGINT,
   weight_L1        DECIMAL(12,4),
   weight_L2        DECIMAL(12,4),
   weight_L3        DECIMAL(12,4),
@@ -59,6 +88,10 @@ CREATE TABLE IF NOT EXISTS calibration_record (
   record_no        VARCHAR(64)  NOT NULL,
   balance_id       BIGINT       NOT NULL,
   check_date       DATETIME     NOT NULL,
+  recording_time   DATETIME,
+  recording_time_source VARCHAR(50),
+  recording_time_raw_text VARCHAR(1000),
+  recording_time_original DATETIME,
   clean_ok         TINYINT,
   level_ok         TINYINT,
   internal_calib_ok VARCHAR(10),
@@ -66,6 +99,11 @@ CREATE TABLE IF NOT EXISTS calibration_record (
   remark           VARCHAR(500),
   checker_id       BIGINT,
   reviewer_id      BIGINT,
+  screen_profile_id      BIGINT,
+  screen_profile_key     VARCHAR(50),
+  screen_profile_name    VARCHAR(100),
+  screen_profile_version INT,
+  screen_profile_fallback TINYINT,
   status           VARCHAR(20)  NOT NULL,
   confirm_flag     TINYINT DEFAULT 0,
   submitted_at     DATETIME,

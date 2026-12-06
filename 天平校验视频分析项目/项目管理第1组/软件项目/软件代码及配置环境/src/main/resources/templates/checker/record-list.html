@@ -4,34 +4,53 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <p class="page-eyebrow">My records · 我的记录</p>
+            <h1 class="page-title">我的校验记录</h1>
+            <div class="page-sub">草稿、待复核与被打回的记录；录错可作废后重建</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn" th:href="@{/checker/record/import}">＋ 新建校验记录</a>
+        </div>
+    </div>
+
     <div class="card">
-        <h2>我的记录</h2>
         <div class="empty-state" th:if="${#lists.isEmpty(records)}">
+            <svg th:replace="~{fragments/layout :: hedgehog-scene}"></svg>
             <p>暂无待复核 / 草稿记录</p>
+            <p class="muted">导入一段校验视频，系统会自动完成识别与预填。</p>
             <a class="btn" th:href="@{/checker/record/import}">新建校验记录</a>
         </div>
+
         <table class="grid" th:unless="${#lists.isEmpty(records)}">
             <thead>
-            <tr><th>记录号</th><th>天平</th><th>状态</th><th>校验日期</th><th>操作</th></tr>
+            <tr><th>记录号</th><th>天平</th><th>屏幕配置</th><th>状态</th><th>校验日期</th><th>录制时间</th><th>操作</th></tr>
             </thead>
             <tbody>
             <tr th:each="r : ${records}">
-                <td th:text="${r.recordNo}"></td>
-                <td th:text="${r.balanceCode ?: '-'}"></td>
-                <td th:text="${r.status}"></td>
-                <td th:text="${r.checkDate != null ? #dates.format(r.checkDate, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+                <td th:text="${r.recordNo}">记录号</td>
+                <td th:text="${r.balanceCode ?: '-'}">-</td>
+                <td th:text="${r.screenProfileName != null ? r.screenProfileName + (r.screenProfileVersion != null ? ' v' + r.screenProfileVersion : '') : '未绑定'}">-</td>
                 <td>
-                    <form th:action="@{/checker/record/abandon}" method="post" style="display:inline">
+                    <span class="badge"
+                          th:classappend="${r.status == '待复核' ? 'info' : (r.status == '已打回' ? 'warn' : '')}"
+                          th:text="${r.status}">状态</span>
+                </td>
+                <td th:text="${r.checkDate != null ? #dates.format(r.checkDate, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                <td th:text="${r.recordingTime == null ? '-' : #dates.format(r.recordingTime, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td>
+                    <form th:action="@{/checker/record/abandon}" method="post">
                         <input type="hidden" name="recordId" th:value="${r.id}">
                         <input type="text" name="reason" placeholder="作废原因（可选）" size="15">
-                        <button class="btn" type="submit">作废</button>
+                        <button class="btn danger sm" type="submit">作废</button>
                     </form>
                 </td>
             </tr>
             </tbody>
         </table>
-        <p><a class="btn" th:href="@{/checker/record/import}">新建校验记录</a></p>
     </div>
 </div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

@@ -426,6 +426,28 @@ class RecognitionServiceTest {
         assertEquals(5, opt.expectedDigitsForLevel("L2", "g"));
     }
 
+    @Test
+    @DisplayName("单量程铭牌与所选天平规格不一致时阻断记录")
+    void singleRangeNameplateMismatchBlocksRecord() {
+        CardOcrResult card = new CardOcrResult();
+        card.setNameplateRange1Precision("0.1mg");
+        card.setNameplateRange1Capacity(new BigDecimal("120"));
+
+        RecognizeOptions opt = new RecognizeOptions();
+        opt.setDatabaseRange1Precision("0.1mg");
+        opt.setDatabaseRange1CapacityGrams(new BigDecimal("220"));
+
+        RecognitionResult result = new RecognitionResult();
+        result.setEffectivePersonName("李一");
+        result.setEffectiveBalanceCode("F002");
+
+        RecognitionService.applyNameplateRanges(card, opt, result);
+
+        assertTrue(result.hasAlert("BALANCE_NAMEPLATE_MISMATCH"));
+        assertFalse(result.canCreateRecord());
+        assertTrue(result.getBlockingMessage().contains("铭牌"));
+    }
+
     // ---------------- 辅助 ----------------
 
     private RecognitionResult recognize(Path tmp, String qrPerson, String loginPerson,

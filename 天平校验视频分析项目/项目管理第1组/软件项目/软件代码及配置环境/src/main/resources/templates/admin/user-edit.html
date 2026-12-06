@@ -4,8 +4,17 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">编辑账号</h1>
+            <div class="page-sub" th:text="|账号：${user.username}|">账号</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn secondary" th:href="@{/admin/users}">返回列表</a>
+        </div>
+    </div>
+
     <div class="card">
-        <h2>编辑账号</h2>
         <form class="form-grid" th:action="@{/admin/users/edit}" method="post">
             <input type="hidden" name="userId" th:value="${user.id}">
             <label>账号</label>
@@ -27,5 +36,6 @@
         </form>
     </div>
 </div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

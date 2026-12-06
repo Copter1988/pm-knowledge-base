@@ -4,29 +4,87 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
-    <div class="card">
-        <h2>新建校验记录</h2>
-        <p class="muted">导入视频后系统会识别身份卡、天平铭牌与 9 次稳定示值，进入核对页可人工改值、填写前置条件并提交复核。</p>
-        <p class="error" th:if="${error}" th:text="${error}"></p>
-        <form id="uploadForm" class="form-grid" th:action="@{/checker/record/upload}" method="post" enctype="multipart/form-data">
-            <label>选择天平</label>
-            <select name="balanceId" required>
-                <option value="">请选择天平</option>
-                <option th:each="b : ${balances}" th:value="${b.id}"
-                        th:text="${b.balanceCode + ' · ' + b.range1 + ' · d ' + b.range1Precision}"></option>
-            </select>
+    <div class="page-head">
+        <div>
+            <p class="page-eyebrow">New calibration · 新建校验</p>
+            <h1 class="page-title">新建校验记录</h1>
+            <div class="page-sub">导入校验视频，系统自动识别身份卡、天平铭牌与 9 次稳定示值</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn secondary" th:href="@{/checker/record/list}">我的校验记录</a>
+        </div>
+    </div>
 
-            <label>校验视频</label>
-            <input type="file" name="video" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm" required>
+    <div class="page-grid">
+        <section class="card">
+            <div class="card-head">
+                <span class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+                </span>
+                <h3>上传校验视频</h3>
+            </div>
 
-            <label>视频号（可选）</label>
-            <input type="text" name="videoNo" placeholder="例如 V-20260629-0043">
+            <p class="error" th:if="${error}" th:text="${error}"></p>
 
-            <div></div>
-            <button id="uploadBtn" class="btn" type="submit">导入并识别</button>
-        </form>
-        <p id="processingHint" class="notice" style="display:none">正在抽帧并识别，通常需要 30～120 秒，具体取决于机器负载，请不要重复点击。</p>
-        <p class="notice">本页为记录管理入口（乙）。人员卡内容：PERSON:姓名；天平卡内容：BALANCE:天平编号。</p>
+            <form id="uploadForm" class="form-grid" th:action="@{/checker/record/upload}" method="post" enctype="multipart/form-data">
+                <label>选择天平</label>
+                <select name="balanceId" required>
+                    <option value="">请选择天平</option>
+                    <option th:each="b : ${balances}" th:value="${b.id}"
+                            th:text="${b.balanceCode + ' · ' + b.range1 + ' · d ' + b.range1Precision}"></option>
+                </select>
+
+                <label>校验视频</label>
+                <div>
+                    <input type="file" name="video" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm" required>
+                    <div class="muted" style="margin-top:6px">支持 MP4 / MOV / AVI / MKV / WebM，建议不超过 500MB。</div>
+                </div>
+
+                <label>视频号（可选）</label>
+                <input type="text" name="videoNo" placeholder="例如 V-20260629-0043">
+
+                <div></div>
+                <div>
+                    <button id="uploadBtn" class="btn" type="submit">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        导入并识别
+                    </button>
+                </div>
+            </form>
+
+            <p id="processingHint" class="notice" style="display:none">
+                正在抽帧并识别，通常需要 30～120 秒，具体取决于机器负载，请不要重复点击。
+            </p>
+            <p class="notice">人员卡内容：<strong>PERSON:姓名</strong>；天平卡内容：<strong>BALANCE:天平编号</strong>。OCR 只采用连续 1～2 秒不跳动的非零稳定值，并排除待机零值和负值；预填结果仍需检验人员核对。</p>
+        </section>
+
+        <aside class="card">
+            <div class="card-head">
+                <span class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </span>
+                <h3>校验流程</h3>
+            </div>
+            <ol class="steps">
+                <li>
+                    <span class="step-no">1</span>
+                    <div><b>选择天平并上传视频</b><span class="muted">视频落盘后由 ffmpeg 抽帧，本地模型识别身份卡和屏显读数。</span></div>
+                </li>
+                <li>
+                    <span class="step-no">2</span>
+                    <div><b>核对身份与示值</b><span class="muted">对照视频确认人员、天平、校验员卡，以及 9 次示值是否准确。</span></div>
+                </li>
+                <li>
+                    <span class="step-no">3</span>
+                    <div><b>填写前置条件并提交</b><span class="muted">清洁、水平、内部校正；人工改值会写入 read_trace 留痕。</span></div>
+                </li>
+                <li>
+                    <span class="step-no">4</span>
+                    <div><b>等待复核确认</b><span class="muted">提交后记录进入待复核状态，示值锁定，由复核人员确认或打回。</span></div>
+                </li>
+            </ol>
+            <svg th:replace="~{fragments/layout :: hedgehog-scene}"></svg>
+        </aside>
     </div>
 </div>
 <script th:inline="javascript">
@@ -44,5 +102,6 @@
         });
     })();
 </script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

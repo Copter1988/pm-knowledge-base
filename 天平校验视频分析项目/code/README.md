@@ -152,7 +152,7 @@ mvn -s mvn-settings.xml test
 2026-11-02 验证结果：Java **78 tests, 0 failures, 0 errors**；本地 OCR 解析/校验 **5 tests, OK**。
 2026-11-27 `new_jia` 新增需求验证结果：Java **89 tests, 0 failures, 0 errors**，1 项按既有条件跳过；真实 MySQL 已完成上传、语音时间、提交、复核和 PDF 导出验证。
 2026-11-29 界面与收尾适配验证：Java **91 tests, 0 failures, 0 errors**；真实上传验证 F001/video2、F002/video3 均 9/9 预填，F002/video2 触发天平不一致阻断；PDF 中文字体渲染正常。
-2026-12-05 甲部分合并后回归：Java **96 tests, 0 failures, 0 errors, 1 skipped**，本地 OCR **6 tests OK**；`origin/main` 合并提交 `9f6a98a`。
+2026-12-06 DEF-007/008/009 修复后回归：Java **99 tests, 0 failures, 0 errors, 0 skipped**（设置 `FFMPEG_PATH`），本地 OCR **6 tests OK**。
 测试使用 H2 内存数据库启动完整 Spring 上下文，并实际调用上传接口、ffmpeg、QR 识别、查询、曲线和 PDF 下载；不依赖本机 MySQL 密码。
 
 详细交接、接口边界和验收注意点见 `docs/甲模块交付说明.md`。

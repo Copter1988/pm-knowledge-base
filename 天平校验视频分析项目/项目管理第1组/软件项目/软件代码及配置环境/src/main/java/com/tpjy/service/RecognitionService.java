@@ -69,6 +69,12 @@ public class RecognitionService {
         result.setVideoNo(opt.getVideoNo());
         result.setOcrImpl(ocrService == null ? "未配置" : ocrService.name());
         result.setFrameInterval(intervalSeconds);
+        if (opt.getScreenProfile() != null) {
+            result.setScreenProfileId(opt.getScreenProfile().getId());
+            result.setScreenProfileKey(opt.getScreenProfile().getProfileKey());
+            result.setScreenProfileName(opt.getScreenProfile().getDisplayName());
+            result.setScreenProfileVersion(opt.getScreenProfile().getVersionNo());
+        }
         Date checkDate = opt.getCheckDate() != null
                 ? opt.getCheckDate()
                 : new Date(video == null ? System.currentTimeMillis() : video.lastModified());
@@ -87,6 +93,14 @@ public class RecognitionService {
             cardOcr = cardOcrService.recognize(frames, opt.getKnownBalanceCodes(),
                     opt.getPersonName(), opt);
             if (cardOcr != null && cardOcr.isAvailable()) {
+                if (opt.getScreenProfile() != null) {
+                    result.setScreenProfileFallback(cardOcr.isScreenProfileFallback());
+                    result.setScreenProfileMessage(cardOcr.getScreenProfileMessage());
+                    if (cardOcr.isScreenProfileFallback()) {
+                        result.addAlert("OCR_PROFILE_FALLBACK", "WARN",
+                                "屏幕型号配置识别失败，已回退通用 OCR，请人工核对示值", null);
+                    }
+                }
                 result.setCardOcrText(cardOcr.getRawText());
                 result.setExpectedCheckerCardCode(opt.getExpectedCheckerCardCode());
                 result.setCheckerCardCode(cardOcr.getCheckerCardCode());
@@ -290,6 +304,7 @@ public class RecognitionService {
                     r.setMeasureTime(measureTime(checkDate, auto.getSecond()));
                     r.setAutoRecognized(true);
                     r.setOcrConfidence(auto.getConfidence());
+                    r.setOcrSource(auto.getSource());
                     break;
                 }
             }
@@ -298,6 +313,7 @@ public class RecognitionService {
                 BigDecimal nominal = new JudgeService().nominalOf(r.getLevel(),
                         opt.getWeights().get(0), opt.getWeights().get(1), opt.getWeights().get(2));
                 r.setNominal(nominal);
+                r.evaluateNominalMismatch();
                 if (nominal != null && opt.getRange1CapacityGrams() != null
                         && nominal.compareTo(opt.getRange1CapacityGrams()) > 0) {
                     result.addAlert("RANGE_MISMATCH", "WARN",
@@ -377,12 +393,13 @@ public class RecognitionService {
         }
     }
 
-    private static void applyNameplateRanges(CardOcrResult cardOcr, RecognizeOptions opt,
-                                             RecognitionResult result) {
-        if (!cardOcr.hasCompleteNameplateRanges()) {
+    static void applyNameplateRanges(CardOcrResult cardOcr, RecognizeOptions opt,
+                                     RecognitionResult result) {
+        if (cardOcr.getNameplateRange1Precision() == null
+                && cardOcr.getNameplateRange1Capacity() == null) {
             result.setPrecisionSource("数据库主数据");
             result.addAlert("BALANCE_NAMEPLATE_NOT_FOUND", "INFO",
-                    "未完整识别到天平铭牌的双量程精度，按数据库主数据执行位数校验",
+                    "未识别到天平铭牌量程，按数据库主数据执行位数校验",
                     cardOcr.getNameplateSecond());
             return;
         }
@@ -396,25 +413,27 @@ public class RecognitionService {
         result.setPrecisionSource("天平铭牌 OCR");
 
         boolean compared = opt.getDatabaseRange1Precision() != null
-                || opt.getDatabaseRange2Precision() != null;
+                || opt.getDatabaseRange1CapacityGrams() != null;
         if (compared) {
-            boolean same = TpjyUtils.samePrecision(range1Precision,
+            boolean range1Same = TpjyUtils.samePrecision(range1Precision,
                     opt.getDatabaseRange1Precision())
-                    && TpjyUtils.samePrecision(range2Precision,
-                    opt.getDatabaseRange2Precision())
-                    && sameCapacity(range1Capacity, opt.getDatabaseRange1CapacityGrams())
+                    && sameCapacity(range1Capacity, opt.getDatabaseRange1CapacityGrams());
+            boolean range2Same = range2Capacity == null && range2Precision == null
+                    || (range2Capacity != null || range2Precision != null)
+                    && TpjyUtils.samePrecision(range2Precision, opt.getDatabaseRange2Precision())
                     && sameCapacity(range2Capacity, opt.getDatabaseRange2CapacityGrams());
-            if (same) {
+            if (range1Same && range2Same) {
                 result.addAlert("BALANCE_NAMEPLATE_MATCH", "INFO",
                         "天平铭牌量程与数据库配置一致（" + result.getNameplateRangeText() + "）",
                         cardOcr.getNameplateSecond());
             } else {
-                result.addAlert("BALANCE_NAMEPLATE_MISMATCH", "WARN",
+                result.addAlert("BALANCE_NAMEPLATE_MISMATCH", "ERROR",
                         "天平铭牌量程与数据库配置不一致：铭牌=" + result.getNameplateRangeText()
                                 + "；数据库=" + rangeSummary(opt.getDatabaseRange1CapacityGrams(),
                                 opt.getDatabaseRange1Precision(), opt.getDatabaseRange2CapacityGrams(),
                                 opt.getDatabaseRange2Precision()),
                         cardOcr.getNameplateSecond());
+                result.setBlockingMessage("视频内天平铭牌规格与所选天平不一致，不能建立校验记录");
             }
         } else {
             result.addAlert("BALANCE_NAMEPLATE_OCR", "INFO",

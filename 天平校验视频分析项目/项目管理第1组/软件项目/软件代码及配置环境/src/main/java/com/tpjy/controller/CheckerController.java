@@ -11,10 +11,13 @@ import com.tpjy.dto.StoredVideoInfo;
 import com.tpjy.entity.Balance;
 import com.tpjy.entity.CalibrationRecord;
 import com.tpjy.mapper.BalanceMapper;
+import com.tpjy.mapper.ScreenProfileMapper;
 import com.tpjy.service.CurveRenderer;
 import com.tpjy.service.QueryService;
 import com.tpjy.service.RecognitionService;
 import com.tpjy.service.video.VideoStorageService;
+import com.tpjy.service.speech.RecordingTimeService;
+import com.tpjy.dto.RecordingTimeResult;
 import com.tpjy.util.TpjyUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,6 +41,8 @@ public class CheckerController {
     @Resource
     private BalanceMapper balanceMapper;
     @Resource
+    private ScreenProfileMapper screenProfileMapper;
+    @Resource
     private VideoStorageService videoStorageService;
     @Resource
     private RecognitionService recognitionService;
@@ -47,6 +52,8 @@ public class CheckerController {
     private CurveRenderer curveRenderer;
     @Resource
     private AppProps props;
+    @Resource
+    private RecordingTimeService recordingTimeService;
 
     @GetMapping("/workbench")
     public String workbench(Model model) {
@@ -75,12 +82,18 @@ public class CheckerController {
             }
             LoginUser user = (LoginUser) session.getAttribute(com.tpjy.common.Constants.SESSION_USER);
             StoredVideoInfo stored = videoStorageService.store(video);
+            RecordingTimeResult recording = recordingTimeService.resolve(
+                    stored.getFile(), stored.getOriginalName(), stored.getStoredAt());
 
             RecognizeOptions opt = new RecognizeOptions();
             opt.setPersonName(user == null ? null : user.getRealName());
             opt.setExpectedCheckerCardCode(user == null ? null : user.getCardCode());
             opt.setBalanceCode(balance.getBalanceCode());
-            opt.setCheckDate(stored.getStoredAt());
+            if (balance.getScreenProfileId() != null) {
+                opt.setScreenProfile(screenProfileMapper.selectById(balance.getScreenProfileId()));
+            }
+            opt.setCheckDate(recording.getDateTime() == null
+                    ? stored.getStoredAt() : recording.getDateTime());
             opt.setKnownBalanceCodes(balanceCodes());
             opt.setWeights(weightsOf(balance));
             BigDecimal range1Capacity = capacityGrams(balance.getRange1());
@@ -98,7 +111,10 @@ public class CheckerController {
             opt.setFrameOutputDir(new File(props.getFrameDir(), "view-" + System.currentTimeMillis()));
 
             RecognitionResult result = recognitionService.recognize(stored.getFile(), opt);
-            result.setCheckDate(TpjyUtils.formatDate(stored.getStoredAt()));
+            recordingTimeService.apply(result, recording);
+            result.setCheckDate(TpjyUtils.formatDate(recording.getDateTime() == null
+                    ? stored.getStoredAt() : recording.getDateTime()));
+            result.checkSelectedBalance(balance.getBalanceCode());
             model.addAttribute("result", result);
             model.addAttribute("storedVideo", stored);
             String relative = stored.getRelativePath().replace('\\', '/');

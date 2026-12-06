@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('页面出错了')}"></head>
+<body>
+<div class="error-shell">
+    <header class="error-top">
+        <a class="brand" th:href="@{/}">
+            <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+                <circle cx="16" cy="16" r="15" fill="#f1e2c7" stroke="#23251d" stroke-width="1.6"/>
+                <path d="M5 14 7 8l4 3 3-5 4 4 4-3 3 5 3-1-1 5z" fill="#6c6e63" stroke="#23251d" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M19 12c5 0 8 2.5 8 6s-3 6-8 6-8-2.5-8-6 3-6 8-6z" fill="#f1e2c7" stroke="#23251d" stroke-width="1.4"/>
+                <circle cx="22" cy="16" r="1.4" fill="#23251d"/>
+                <circle cx="26.4" cy="18.6" r="1.7" fill="#23251d"/>
+            </svg>
+            <span>天平校验系统</span>
+            <span class="brand-badge">LIMS</span>
+        </a>
+    </header>
+
+    <main class="error-main">
+        <section class="error-card">
+            <svg th:replace="~{fragments/layout :: hedgehog-scene}"></svg>
+            <p class="error-code" th:text="|ERROR ${status ?: '—'}|">ERROR 404</p>
+            <h1 th:switch="${status}">
+                <span th:case="404">页面走丢了</span>
+                <span th:case="500">系统打了个盹</span>
+                <span th:case="*">出了点问题</span>
+            </h1>
+            <p th:switch="${status}">
+                <span th:case="404">你访问的页面不存在，可能已经被移动或删除。</span>
+                <span th:case="500">服务器处理请求时遇到了问题，请稍后再试，或联系系统管理员。</span>
+                <span th:case="*">请求未能完成，请返回首页重试。</span>
+            </p>
+            <p class="error-path" th:if="${path != null}" th:text="${path}">/path</p>
+            <div class="error-actions">
+                <a class="btn" th:href="@{/}">返回首页</a>
+                <a class="btn secondary" th:href="@{/login}">重新登录</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span class="footer-brand">天平校验系统</span>
+            <span class="footer-note">内网运行 · 依据 JJG 1036-2008</span>
+            <span>© 2026 天平校验视频分析项目</span>
+        </div>
+    </footer>
+</div>
+</body>
+</html>

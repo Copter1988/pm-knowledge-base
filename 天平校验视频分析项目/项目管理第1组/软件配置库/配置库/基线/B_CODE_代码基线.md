@@ -23,19 +23,19 @@ tags:
 | 项 | 内容 |
 |---|---|
 | 基线标识 | B_CODE（代码基线） |
-| 当前版本 | V1.1（78 项测试通过） |
+| 当前版本 | V1.2.2 工作区（Tag 待补；代码合并提交 `9f6a98a`，当前 `main` 后续提交以 `git log` 为准；DEF-007/008/009 已修复） |
 | 建立里程碑 | M3 编码完成（2026-10-26） |
 | 状态 | 已建立 |
-| Tag | `v1.0.0-code`（待打） |
+| Tag | `v1.2.1-code`（2026-11-30 补丁版；`v1.2.0-code` 保留历史） |
 
 ## 2 配置项清单
 
 | 配置项 | 标识 | 存放位置 | 版本 | 说明 |
 |---|---|---|---|---|
-| 源代码（甲模块） | `TPJY_IMP_SRC_A` | `code/src/main/java/com/tpjy/`（service/frame、qr、video、audit 等） | V1.0 | 识别 / 判定 / 查询导出 / 审计 |
-| 源代码（乙模块） | `TPJY_IMP_SRC_B` | `code/src/main/java/com/tpjy/`（controller、service、dto、entity、mapper 等） | V1.0 | 登录权限 / 记录管理 / 复核 / 主数据 |
-| 数据库脚本 | `TPJY_IMP_SQL` | `code/src/main/resources/sql/`（schema.sql、migration_v2/v3） | V1.0 | 含 CR/CM-002、003 迁移 |
-| 配置 / 工具脚本 | `TPJY_IMP_CFG` | `code/scripts/`（本地 OCR、备份等 .ps1/.py） | V1.0 | — |
+| 源代码（甲模块） | `TPJY_IMP_SRC_A` | `code/src/main/java/com/tpjy/`（service/frame、qr、ocr、speech、video、audit 等） | V1.1 | 识别 / 判定 / 查询导出 / 审计 / 语音时间 / 屏幕配置 |
+| 源代码（乙模块） | `TPJY_IMP_SRC_B` | `code/src/main/java/com/tpjy/`（controller、service、dto、entity、mapper 等） | V1.1 | 登录权限 / 记录管理 / 复核 / 主数据 / 屏幕配置 |
+| 数据库脚本 | `TPJY_IMP_SQL` | `code/src/main/resources/sql/`（schema.sql、migration_v2/v3，启动自动补列） | V1.1 | 含 screen_profile / recording_time 字段 |
+| 配置 / 工具脚本 | `TPJY_IMP_CFG` | `code/scripts/`（本地 OCR、语音、备份、局域网上线脚本） | V1.1 | 含 Vosk/内网部署 |
 
 ## 3 变更历史
 
@@ -43,10 +43,15 @@ tags:
 |---|---|---|---|
 | CR/CM-002 | 2026-10-19 | 增加显示字段、调整 OCR/PDF/曲线渲染 | 随需求变更同步 |
 | CR/CM-003 | 2026-10-19 | 新增 RapidOCR 适配器、主数据 40g→41g | 随需求变更同步 |
+| CR/CM-007 | 2026-11-27 | 语音时间、屏幕配置、模板字段去重 | V1.0 → V1.1 |
+| CR/CM-008 | 2026-11-29 | 界面/字体/错误页/查询列/天平一致性阻断 | V1.1 → V1.2；91 tests |
+| — | 2026-11-30 | 基线补丁：个人报告与文档修订，代码不变 | V1.2 → V1.2.1 |
+| CM-009 | 2026-12-05 | 甲部分合并后 OCR 身份卡、分组、提示与日期规则修复 | 工作区回归 96 Java + 6 OCR tests；待 V1.2.2 Tag |
+| CM-010 | 2026-12-06 | DEF-007/008/009 修复：日期冲突保护、Vosk ASCII 缓存路径、铭牌规格阻断 | 99 Java + 6 OCR tests；待 V1.2.2 Tag |
 
 ## 关联
 
 - [[../配置库索引]]
 - [[../../配置管理计划（含配置项清单）]]
 - [[../../变更单与状态报告]]
-- [[../../../code/docs/甲模块交付说明]]、[[../../../code/docs/乙实现进度与交接]]
+- [[../../../../code/docs/甲模块交付说明]]、[[../../../../code/docs/乙实现进度与交接]]

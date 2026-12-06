@@ -32,7 +32,8 @@ public class LocalSpeechRecognitionService {
         }
         File python = new File(props.getSpeechPythonPath());
         File worker = new File(props.getSpeechWorkerPath());
-        File model = new File(props.getSpeechModelPath());
+        File configuredModel = new File(props.getSpeechModelPath());
+        File model = SpeechModelPathSupport.resolve(configuredModel);
         if (!python.isFile() || !worker.isFile() || !model.isDirectory()) {
             String error = "本地语音组件未安装或模型文件不存在（python="
                     + python.getAbsolutePath() + "，worker=" + worker.getAbsolutePath()
@@ -44,9 +45,7 @@ public class LocalSpeechRecognitionService {
             Map<String, Object> request = new LinkedHashMap<String, Object>();
             request.put("videoPath", video.getAbsolutePath());
             request.put("ffmpegPath", props.getFfmpegPath());
-            // Vosk's native Windows loader does not accept non-ASCII absolute paths.
-            // Send a path relative to the current project directory instead.
-            request.put("modelPath", workerModelPath(model));
+            request.put("modelPath", model.getAbsolutePath());
             request.put("maxSeconds", props.getSpeechMaxSeconds());
             request.put("sampleRate", 16000);
 
@@ -103,20 +102,6 @@ public class LocalSpeechRecognitionService {
             out.write(buffer, 0, n);
         }
         return new String(out.toByteArray(), StandardCharsets.UTF_8);
-    }
-
-    private static String workerModelPath(File model) {
-        if (!model.isAbsolute()) {
-            return model.getPath();
-        }
-        try {
-            java.nio.file.Path cwd = new File(".").getAbsoluteFile().toPath().normalize();
-            java.nio.file.Path relative = cwd.relativize(model.toPath().toAbsolutePath().normalize());
-            String value = relative.toString();
-            return value.startsWith("..") ? model.getAbsolutePath() : value;
-        } catch (RuntimeException e) {
-            return model.getPath();
-        }
     }
 
     private static String lastJsonLine(String output) {

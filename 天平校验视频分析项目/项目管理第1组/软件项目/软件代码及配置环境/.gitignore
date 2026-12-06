@@ -1,0 +1,13 @@
+target/
+upload/
+videos/
+backups/
+.ocr-venv/
+.idea/
+*.iml
+*.log
+*.class
+.claude/
+__pycache__/
+*.pyc
+models/*.zip

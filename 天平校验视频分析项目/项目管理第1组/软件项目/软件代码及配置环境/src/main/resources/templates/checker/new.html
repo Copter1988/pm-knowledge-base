@@ -5,10 +5,17 @@
 <script>location.replace('/checker/record/import');</script>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <p class="page-eyebrow">Import video · 导入识别</p>
+            <h1 class="page-title">导入校验视频</h1>
+            <div class="page-sub">视频落盘后由 ffmpeg 抽帧，本地模型识别身份卡、天平屏显和稳定示值</div>
+        </div>
+    </div>
+
     <div class="card">
-        <h2>导入校验视频</h2>
-        <p class="muted">视频会先落盘，再由 ffmpeg 抽帧，并使用本地模型识别身份卡、天平屏显和稳定示值。系统会自动预填 9 次读数，下方文本框仅用于覆盖或补录缺失值。</p>
         <p class="error" th:if="${error}" th:text="${error}"></p>
+        <p class="muted">系统会自动预填 9 次读数，下方文本框仅用于覆盖或补录缺失值。</p>
         <form id="uploadForm" class="form-grid" th:action="@{/checker/upload}" method="post" enctype="multipart/form-data">
             <label>选择天平</label>
             <select name="balanceId" required>
@@ -33,7 +40,7 @@
         <p id="processingHint" class="notice" style="display:none">
             正在抽帧并识别，5 分钟左右的视频通常需要 30～120 秒，请不要重复点击。
         </p>
-        <p class="notice">人员卡内容：PERSON:姓名；天平卡内容：BALANCE:天平编号。OCR 只采用连续 1～2 秒不跳动的非零稳定值，并排除待机零值和负值；预填结果仍需检验人员核对。</p>
+        <p class="notice">人员卡内容：<strong>PERSON:姓名</strong>；天平卡内容：<strong>BALANCE:天平编号</strong>。OCR 只采用连续 1～2 秒不跳动的非零稳定值，并排除待机零值和负值；预填结果仍需检验人员核对。</p>
     </div>
 </div>
 <script th:inline="javascript">
@@ -54,5 +61,6 @@
         });
     })();
 </script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

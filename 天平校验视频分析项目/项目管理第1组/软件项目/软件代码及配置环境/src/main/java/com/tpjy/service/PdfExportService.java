@@ -3,6 +3,7 @@ package com.tpjy.service;
 import com.lowagie.text.pdf.BaseFont;
 import com.tpjy.dto.RecordDetail;
 import com.tpjy.dto.ReadingJudge;
+import com.tpjy.dto.TemplateFieldView;
 import org.xhtmlrenderer.pdf.ITextRenderer;
 
 import java.io.ByteArrayOutputStream;
@@ -99,11 +100,20 @@ public class PdfExportService {
         sb.append("<tr><th>科室</th><td>").append(e(d.getDept())).append("</td>");
         sb.append("<th>天平编号</th><td>").append(e(d.getBalanceCode())).append("</td>");
         sb.append("<th>天平唯一号</th><td>").append(e(d.getUniqueNo())).append("</td></tr>");
+        sb.append("<tr><th>屏幕型号配置</th><td>").append(e(d.getScreenProfileText())).append("</td>");
+        sb.append("<th>识别方式</th><td>").append(e(d.getScreenProfileSourceText())).append("</td>");
+        sb.append("<th>视频号</th><td>").append(e(d.getVideoNo())).append("</td></tr>");
         sb.append("<tr><th>Max / d</th><td colspan=\"3\">").append(e(d.getRangeText())).append("</td>");
         sb.append("<th>校验日期</th><td>").append(e(d.getCheckDate())).append("</td></tr>");
-        sb.append("<tr><th>记录号</th><td>").append(e(d.getRecordNo())).append("</td>");
-        sb.append("<th>视频号</th><td>").append(e(d.getVideoNo())).append("</td>");
+        sb.append("<tr><th>录制时间</th><td>").append(e(d.getRecordingTime())).append("</td>");
+        sb.append("<th>时间来源</th><td>").append(e(d.getRecordingTimeSource())).append("</td>");
         sb.append("<th>记录状态</th><td>").append(e(d.getStatus())).append("</td></tr>");
+        if (d.getRecordingTimeOriginal() != null
+                && !d.getRecordingTimeOriginal().equals(d.getRecordingTime())) {
+            sb.append("<tr><th>原识别时间</th><td colspan=\"5\">")
+                    .append(e(d.getRecordingTimeOriginal())).append("</td></tr>");
+        }
+        sb.append("<tr><th>记录号</th><td colspan=\"5\">").append(e(d.getRecordNo())).append("</td></tr>");
         sb.append("<tr><th>清洁</th><td>").append(e(d.getCleanText())).append("</td>");
         sb.append("<th>水平调节</th><td>").append(e(d.getLevelText())).append("</td>");
         sb.append("<th>内部校正是否通过</th><td>").append(e(d.getInternalCalibOk())).append("</td></tr>");
@@ -168,6 +178,16 @@ public class PdfExportService {
 
         sb.append("<div class=\"label\">备注（默认「无」；异常情况在此说明，如数值显示异常、无法稳定等）</div>");
         sb.append("<div class=\"remark\">").append(e(d.getRemark())).append("</div>");
+
+        if (d.getTemplateFields() != null && !d.getTemplateFields().isEmpty()) {
+            sb.append("<div class=\"sec\">记录模板补充信息</div>");
+            sb.append("<table><tr><th style=\"width:24%\">字段</th><th>内容</th></tr>");
+            for (TemplateFieldView field : d.getTemplateFields()) {
+                sb.append("<tr><td class=\"center\">").append(e(field.getFieldLabel())).append("</td>");
+                sb.append("<td>").append(e(field.getValue())).append("</td></tr>");
+            }
+            sb.append("</table>");
+        }
 
         if (d.getTraces() != null && !d.getTraces().isEmpty()) {
             sb.append("<div class=\"sec\">五、识别值改动留痕</div>");

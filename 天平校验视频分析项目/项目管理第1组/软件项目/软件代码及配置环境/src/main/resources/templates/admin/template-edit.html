@@ -4,8 +4,21 @@
 <body>
 <nav th:replace="~{fragments/layout :: topbar}"></nav>
 <div class="container">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">编辑模板字段</h1>
+            <div class="page-sub">字段显示名与排序控制记录详情和 PDF 的展示</div>
+        </div>
+        <div class="page-actions">
+            <a class="btn secondary" th:href="@{/admin/masterdata}">返回主数据</a>
+        </div>
+    </div>
+
     <div class="card">
-        <h2>编辑模板字段</h2>
+        <div class="notice">
+            当前字段用途：<strong th:text="${fieldPurpose ?: '未知字段'}"></strong>。
+            「显示名」会出现在复核详情和 PDF 中，「显示顺序」控制它们的前后排列。
+        </div>
         <form class="form-grid" th:action="@{/admin/masterdata/template/edit}" method="post">
             <input type="hidden" name="id" th:value="${template.id}">
             <label>字段键</label>
@@ -24,5 +37,6 @@
         </form>
     </div>
 </div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>
