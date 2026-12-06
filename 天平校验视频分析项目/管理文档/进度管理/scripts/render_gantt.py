@@ -160,7 +160,7 @@ def main() -> None:
                  x=0.06, y=0.985, ha="left", fontsize=20, fontweight="bold",
                  color=TEXT_COLOR)
     fig.text(0.06, 0.932,
-             "截至 2026-12-06｜QA-005 验收口径复核完成｜M5 12-04 / M6 12-10 / M7 待定｜100 Java + 6 OCR tests 全部通过",
+             "截至 2026-12-06｜QA-006 回归与 QA-007 运行包验证完成｜M5 12-04 / M6 12-10 / M7 待定｜100 Java + 6 OCR tests 全部通过",
              fontsize=10.5, color=MUTED_COLOR, ha="left")
     fig.text(0.06, 0.018,
              "说明：计划条与对应实际/预测条上下排布；橙色斜纹表示尚未完成，日期以工作日计划为基准展示。",

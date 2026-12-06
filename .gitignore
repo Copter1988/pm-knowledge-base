@@ -18,6 +18,7 @@ desktop.ini
 
 # 临时文件
 *.tmp
+天平校验视频分析项目/_test_frame.png
 
 # 视频落盘目录（不提交真实视频）
 天平校验视频分析项目/video/

@@ -1,5 +1,6 @@
 target/
 upload/
+out/
 videos/
 backups/
 .ocr-venv/
