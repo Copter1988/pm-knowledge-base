@@ -694,6 +694,36 @@ table.grid td input[type=text] {
     align-items: start;
 }
 .page-grid.equal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+/* 视频核对布局：左侧视频吸顶常驻视野，右侧读数/表单并排滚动 */
+.verify-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.verify-media {
+    position: sticky;
+    top: 76px;
+}
+.verify-media .card { margin-bottom: 0; }
+.verify-media .video {
+    max-height: calc(100vh - 380px);
+    min-height: 200px;
+    object-fit: contain;
+}
+.verify-media .meta-list { grid-template-columns: 1fr; }
+.verify-main { min-width: 0; }
+.verify-main .table-scroll { overflow-x: auto; }
+.verify-main .table-scroll table.grid { min-width: 640px; }
+.verify-main table.grid th { white-space: normal; }
+.verify-main table.grid th:last-child { white-space: nowrap; }
+.verify-main table.grid th,
+.verify-main table.grid td { padding-left: 10px; padding-right: 10px; }
+.verify-main table.grid td:first-child { white-space: nowrap; }
+.verify-main table.grid .badge { white-space: normal; }
+.verify-main .btn { white-space: nowrap; }
+
 .stat-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -724,7 +754,7 @@ table.grid td input[type=text] {
     color: var(--ink);
     letter-spacing: -0.3px;
     margin-top: 4px;
-    word-break: break-all;
+    overflow-wrap: anywhere;
 }
 .stat-value .unit { font-size: 12px; font-weight: 500; color: var(--mute); }
 .stat-sub { font-size: 11.5px; color: var(--mute); margin-top: 2px; }
@@ -1076,6 +1106,9 @@ table.grid td input[type=text] {
 /* ---------- 响应式 ---------- */
 @media (max-width: 1024px) {
     .page-grid, .page-grid.equal { grid-template-columns: 1fr; }
+    .verify-layout { grid-template-columns: 1fr; }
+    .verify-media { position: static; }
+    .verify-media .video { max-height: 420px; }
     .stat-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .nav-links a { padding: 8px 10px; }
 }

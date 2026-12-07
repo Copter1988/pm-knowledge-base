@@ -29,162 +29,168 @@
     </div>
 
     <div th:if="${result != null}">
-        <p class="error" th:if="${result.blockingMessage != null}" th:text="${result.blockingMessage}"></p>
+        <div class="verify-layout">
+            <aside class="verify-media">
+                <section class="card">
+                    <div class="card-head">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                        </span>
+                        <h3>原始校验视频</h3>
+                        <span class="spacer"></span>
+                        <span class="badge info">视频回放</span>
+                    </div>
+                    <video class="video" th:if="${videoUrl != null}" th:src="${videoUrl}" controls preload="metadata"></video>
+                    <p class="placeholder" th:if="${videoUrl == null}">视频暂不可回放。</p>
+                    <div class="meta-list">
+                        <div><span>校验日期</span><b th:text="${result.checkDate ?: '-'}">-</b></div>
+                        <div><span>视频号</span><b th:text="${result.videoNo ?: '记录管理模块生成'}">-</b></div>
+                        <div><span>身份识别方式</span><b th:text="${result.identityMethod ?: '-'}">-</b></div>
+                        <div><span>精度采用来源</span><b th:text="${result.precisionSource ?: '数据库主数据'}">-</b></div>
+                    </div>
+                </section>
+            </aside>
 
-        <div class="page-grid">
-            <section class="card">
-                <div class="card-head">
-                    <span class="card-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m23 7-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-                    </span>
-                    <h3>原始校验视频</h3>
-                    <span class="spacer"></span>
-                    <span class="badge info">视频回放</span>
-                </div>
-                <video class="video" th:if="${videoUrl != null}" th:src="${videoUrl}" controls preload="metadata"></video>
-                <p class="placeholder" th:if="${videoUrl == null}">视频暂不可回放。</p>
-                <div class="meta-list">
-                    <div><span>校验日期</span><b th:text="${result.checkDate ?: '-'}">-</b></div>
-                    <div><span>视频号</span><b th:text="${result.videoNo ?: '记录管理模块生成'}">-</b></div>
-                    <div><span>身份识别方式</span><b th:text="${result.identityMethod ?: '-'}">-</b></div>
-                    <div><span>精度采用来源</span><b th:text="${result.precisionSource ?: '数据库主数据'}">-</b></div>
-                </div>
-            </section>
+            <div class="verify-main">
+                <p class="error" th:if="${result.blockingMessage != null}" th:text="${result.blockingMessage}"></p>
 
-            <section class="card">
-                <div class="card-head">
-                    <span class="card-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                    </span>
-                    <h3>识别概况</h3>
-                </div>
-                <div class="stat-grid">
-                    <div class="stat">
-                        <div class="stat-label">人员二维码</div>
-                        <div class="stat-value" th:text="${result.personFromQr ?: '未识别'}">未识别</div>
+                <section class="card">
+                    <div class="card-head">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        </span>
+                        <h3>识别概况</h3>
                     </div>
-                    <div class="stat">
-                        <div class="stat-label">最终人员</div>
-                        <div class="stat-value" th:text="${result.effectivePersonName ?: '未确定'}">未确定</div>
+                    <div class="stat-grid">
+                        <div class="stat">
+                            <div class="stat-label">人员二维码</div>
+                            <div class="stat-value" th:text="${result.personFromQr ?: '未识别'}">未识别</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">最终人员</div>
+                            <div class="stat-value" th:text="${result.effectivePersonName ?: '未确定'}">未确定</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">天平二维码</div>
+                            <div class="stat-value" th:text="${result.balanceFromQr ?: '未识别'}">未识别</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">最终天平</div>
+                            <div class="stat-value" th:text="${result.effectiveBalanceCode ?: '未确定'}">未确定</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">视频内校验员卡</div>
+                            <div class="stat-value" th:text="${result.checkerCardCode ?: '未识别'}">未识别</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">账号绑定卡</div>
+                            <div class="stat-value" th:text="${result.expectedCheckerCardCode ?: '未配置'}">未配置</div>
+                        </div>
                     </div>
-                    <div class="stat">
-                        <div class="stat-label">天平二维码</div>
-                        <div class="stat-value" th:text="${result.balanceFromQr ?: '未识别'}">未识别</div>
+                    <div class="meta-list">
+                        <div>
+                            <span>校验员卡匹配</span>
+                            <b>
+                                <span class="badge ok" th:if="${result.checkerCardMatched == true}">匹配</span>
+                                <span class="badge bad" th:if="${result.checkerCardMatched == false}">不匹配</span>
+                                <span class="badge warn" th:if="${result.checkerCardMatched == null}">未识别</span>
+                            </b>
+                        </div>
+                        <div><span>天平铭牌量程</span><b th:text="${result.nameplateRangeText ?: '按数据库主数据'}">-</b></div>
+                        <div><span>录制时间</span><b th:text="${result.recordingTime ?: '-'}">-</b></div>
+                        <div><span>时间来源</span><b th:text="${result.recordingTimeSource ?: '-'}">-</b></div>
+                        <div><span>屏幕型号配置</span><b th:text="${result.screenProfileName == null ? '未绑定（通用 OCR）' : result.screenProfileName + (result.screenProfileVersion == null ? '' : ' v' + result.screenProfileVersion)}">-</b></div>
+                        <div><span>配置识别结果</span><b th:text="${result.screenProfileMessage != null ? result.screenProfileMessage : (result.screenProfileFallback == true ? '型号配置失败，已回退通用 OCR' : (result.screenProfileName == null ? '通用 OCR' : '已使用型号配置'))}">-</b></div>
                     </div>
-                    <div class="stat">
-                        <div class="stat-label">最终天平</div>
-                        <div class="stat-value" th:text="${result.effectiveBalanceCode ?: '未确定'}">未确定</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-label">视频内校验员卡</div>
-                        <div class="stat-value" th:text="${result.checkerCardCode ?: '未识别'}">未识别</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-label">账号绑定卡</div>
-                        <div class="stat-value" th:text="${result.expectedCheckerCardCode ?: '未配置'}">未配置</div>
-                    </div>
-                </div>
-                <div class="meta-list">
-                    <div>
-                        <span>校验员卡匹配</span>
-                        <b>
-                            <span class="badge ok" th:if="${result.checkerCardMatched == true}">匹配</span>
-                            <span class="badge bad" th:if="${result.checkerCardMatched == false}">不匹配</span>
-                            <span class="badge warn" th:if="${result.checkerCardMatched == null}">未识别</span>
-                        </b>
-                    </div>
-                    <div><span>天平铭牌量程</span><b th:text="${result.nameplateRangeText ?: '按数据库主数据'}">-</b></div>
-                    <div><span>录制时间</span><b th:text="${result.recordingTime ?: '-'}">-</b></div>
-                    <div><span>时间来源</span><b th:text="${result.recordingTimeSource ?: '-'}">-</b></div>
-                    <div><span>屏幕型号配置</span><b th:text="${result.screenProfileName == null ? '未绑定（通用 OCR）' : result.screenProfileName + (result.screenProfileVersion == null ? '' : ' v' + result.screenProfileVersion)}">-</b></div>
-                    <div><span>配置识别结果</span><b th:text="${result.screenProfileMessage != null ? result.screenProfileMessage : (result.screenProfileFallback == true ? '型号配置失败，已回退通用 OCR' : (result.screenProfileName == null ? '通用 OCR' : '已使用型号配置'))}">-</b></div>
-                </div>
-                <details class="ocr-details" th:if="${result.cardOcrText != null}">
-                    <summary>原始文字卡 OCR 文本</summary>
-                    <pre th:text="${result.cardOcrText}">OCR</pre>
-                </details>
-            </section>
-        </div>
+                    <details class="ocr-details" th:if="${result.cardOcrText != null}">
+                        <summary>原始文字卡 OCR 文本</summary>
+                        <pre th:text="${result.cardOcrText}">OCR</pre>
+                    </details>
+                </section>
 
-        <p class="notice warn" th:if="${result.recordingTimeWarning != null}" th:text="${result.recordingTimeWarning}"></p>
+                <p class="notice warn" th:if="${result.recordingTimeWarning != null}" th:text="${result.recordingTimeWarning}"></p>
 
-        <section class="card">
-            <div class="card-head">
-                <span class="card-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                </span>
-                <h3>自动提示</h3>
-                <span class="spacer"></span>
-                <span class="badge info" th:text="${#lists.isEmpty(result.alerts) ? '0 条' : #lists.size(result.alerts) + ' 条'}">0 条</span>
+                <section class="card">
+                    <div class="card-head">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </span>
+                        <h3>自动提示</h3>
+                        <span class="spacer"></span>
+                        <span class="badge info" th:text="${#lists.isEmpty(result.alerts) ? '0 条' : #lists.size(result.alerts) + ' 条'}">0 条</span>
+                    </div>
+                    <p class="placeholder" th:if="${#lists.isEmpty(result.alerts)}">无自动提示。</p>
+                    <table class="grid" th:unless="${#lists.isEmpty(result.alerts)}">
+                        <thead>
+                        <tr><th>级别</th><th>类型</th><th>内容</th><th>视频时间</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="a : ${result.alerts}">
+                            <td><span class="badge"
+                                      th:classappend="${a.level == 'INFO' ? 'info' : (a.level == 'WARN' ? 'warn' : 'bad')}"
+                                      th:text="${a.level}">INFO</span></td>
+                            <td th:text="${a.type}">类型</td>
+                            <td th:text="${a.message}">内容</td>
+                            <td><a th:if="${a.second != null}" th:href="${videoUrl + '#t=' + a.second}" th:text="${a.clock}"></a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="card" th:if="${not #lists.isEmpty(result.readings)}">
+                    <div class="card-head">
+                        <span class="card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        </span>
+                        <h3>9 次示值</h3>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="grid">
+                            <thead>
+                            <tr><th>次别</th><th>组</th><th>标称值 (g)</th><th>天平实际显示</th><th>换算值 (g)</th><th>测量时间</th><th>识别来源</th><th>人工改动</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="r : ${result.readings}">
+                                <td th:text="${r.level + '-' + ((r.seq - 1) % 3 + 1)}">L1-1</td>
+                                <td><span class="badge info" th:text="${r.level}">L1</span></td>
+                                <td th:text="${r.nominal ?: '-'}">-</td>
+                                <td>
+                                    <span th:text="${r.rawValue == null ? '待补录' : r.rawValue + ' ' + r.displayUnit}">-</span>
+                                    <div class="error cell-note" th:if="${r.nominalMismatch}"
+                                         th:text="${r.nominalWarning}"></div>
+                                </td>
+                                <td th:text="${r.value ?: '-'}">-</td>
+                                <td th:text="${r.measureTime ?: '-'}">-</td>
+                                <td>
+                                    <span class="badge info"
+                                          th:if="${r.autoRecognized && r.ocrSource == 'PROFILE'}"
+                                          th:text="${'型号配置 OCR 预填 · ' + result.screenProfileName}"></span>
+                                    <span class="badge warn"
+                                          th:if="${r.autoRecognized && r.ocrSource == 'GENERIC_FALLBACK'}">通用 OCR 预填（型号配置回退/补充）</span>
+                                    <span class="badge info"
+                                          th:if="${r.autoRecognized && r.ocrSource != 'PROFILE' && r.ocrSource != 'GENERIC_FALLBACK'}">通用 OCR 预填</span>
+                                    <div class="muted cell-note" th:if="${r.autoRecognized}"
+                                         th:text="|OCR 文字置信度 ${#numbers.formatDecimal(r.ocrConfidence * 100, 1, 1)}% · 仅表示字符识别|"></div>
+                                    <span th:if="${!r.autoRecognized and r.rawValue != null}">人工/手动</span>
+                                    <span class="badge warn" th:if="${r.rawValue == null}">未识别</span>
+                                </td>
+                                <td th:text="${r.changed} ? '是' : '否'"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="notice">标有「OCR 预填」的数值来自稳定平台识别。进入记录管理模块后，检验人员仍应对照原视频完成最终核对。</p>
+                    <p class="notice">
+                        “型号配置 OCR 预填”表示已按天平绑定的屏幕区域和预处理方式识别；
+                        “通用 OCR 预填（型号配置已回退）”表示型号配置未生成稳定结果，已自动改用通用识别。
+                    </p>
+                </section>
+
+                <div class="actions">
+                    <a class="btn" th:href="@{/checker/new}">再导入一个视频</a>
+                    <a class="btn secondary" th:href="@{/checker/record/list}">我的校验记录</a>
+                </div>
             </div>
-            <p class="placeholder" th:if="${#lists.isEmpty(result.alerts)}">无自动提示。</p>
-            <table class="grid" th:unless="${#lists.isEmpty(result.alerts)}">
-                <thead>
-                <tr><th>级别</th><th>类型</th><th>内容</th><th>视频时间</th></tr>
-                </thead>
-                <tbody>
-                <tr th:each="a : ${result.alerts}">
-                    <td><span class="badge"
-                              th:classappend="${a.level == 'INFO' ? 'info' : (a.level == 'WARN' ? 'warn' : 'bad')}"
-                              th:text="${a.level}">INFO</span></td>
-                    <td th:text="${a.type}">类型</td>
-                    <td th:text="${a.message}">内容</td>
-                    <td><a th:if="${a.second != null}" th:href="${videoUrl + '#t=' + a.second}" th:text="${a.clock}"></a></td>
-                </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <section class="card" th:if="${not #lists.isEmpty(result.readings)}">
-            <div class="card-head">
-                <span class="card-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                </span>
-                <h3>9 次示值</h3>
-            </div>
-            <table class="grid">
-                <thead>
-                <tr><th>次别</th><th>组</th><th>标称值 (g)</th><th>天平实际显示</th><th>换算值 (g)</th><th>测量时间</th><th>识别来源</th><th>人工改动</th></tr>
-                </thead>
-                <tbody>
-                <tr th:each="r : ${result.readings}">
-                    <td th:text="${r.level + '-' + ((r.seq - 1) % 3 + 1)}">L1-1</td>
-                    <td><span class="badge info" th:text="${r.level}">L1</span></td>
-                    <td th:text="${r.nominal ?: '-'}">-</td>
-                    <td>
-                        <span th:text="${r.rawValue == null ? '待补录' : r.rawValue + ' ' + r.displayUnit}">-</span>
-                        <div class="error cell-note" th:if="${r.nominalMismatch}"
-                             th:text="${r.nominalWarning}"></div>
-                    </td>
-                    <td th:text="${r.value ?: '-'}">-</td>
-                    <td th:text="${r.measureTime ?: '-'}">-</td>
-                    <td>
-                        <span class="badge info"
-                              th:if="${r.autoRecognized && r.ocrSource == 'PROFILE'}"
-                              th:text="${'型号配置 OCR 预填 · ' + result.screenProfileName}"></span>
-                        <span class="badge warn"
-                              th:if="${r.autoRecognized && r.ocrSource == 'GENERIC_FALLBACK'}">通用 OCR 预填（型号配置回退/补充）</span>
-                        <span class="badge info"
-                              th:if="${r.autoRecognized && r.ocrSource != 'PROFILE' && r.ocrSource != 'GENERIC_FALLBACK'}">通用 OCR 预填</span>
-                        <div class="muted cell-note" th:if="${r.autoRecognized}"
-                             th:text="|OCR 文字置信度 ${#numbers.formatDecimal(r.ocrConfidence * 100, 1, 1)}% · 仅表示字符识别|"></div>
-                        <span th:if="${!r.autoRecognized and r.rawValue != null}">人工/手动</span>
-                        <span class="badge warn" th:if="${r.rawValue == null}">未识别</span>
-                    </td>
-                    <td th:text="${r.changed} ? '是' : '否'"></td>
-                </tr>
-                </tbody>
-            </table>
-            <p class="notice">标有「OCR 预填」的数值来自稳定平台识别。进入记录管理模块后，检验人员仍应对照原视频完成最终核对。</p>
-            <p class="notice">
-                “型号配置 OCR 预填”表示已按天平绑定的屏幕区域和预处理方式识别；
-                “通用 OCR 预填（型号配置已回退）”表示型号配置未生成稳定结果，已自动改用通用识别。
-            </p>
-        </section>
-
-        <div class="actions">
-            <a class="btn" th:href="@{/checker/new}">再导入一个视频</a>
-            <a class="btn secondary" th:href="@{/checker/record/list}">我的校验记录</a>
         </div>
     </div>
 </div>
