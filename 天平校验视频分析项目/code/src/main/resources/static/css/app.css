@@ -927,22 +927,6 @@ table.grid td input[type=text] {
 .login-brand svg { width: 26px; height: 26px; }
 .login-box .placeholder { margin: 0 0 22px; text-align: center; font-size: 13px; }
 .login-box input[type=text], .login-box input[type=password] { margin-bottom: 12px; }
-.demo-hint {
-    position: relative;
-    margin-top: 18px;
-    padding: 12px 14px 12px 38px;
-    background: var(--accent-blue-soft);
-    border-radius: var(--radius);
-    color: var(--ink);
-    font-size: 12.5px;
-    line-height: 1.6;
-}
-.demo-hint::before {
-    content: "💡";
-    position: absolute;
-    left: 13px;
-    top: 10px;
-}
 .login-foot {
     color: var(--mute);
     font-size: 12px;
