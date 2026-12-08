@@ -74,3 +74,13 @@ http://主机局域网IP:8080/login
 - https://dev.mysql.com/doc/relnotes/mysql/8.0/en/
 
 ffmpeg、Python、RapidOCR、Vosk 等组件继续遵循各自许可证。Python 的许可证位于 `python\LICENSE.txt`，Java 运行时的许可文件位于 `runtime\jre\legal`。
+
+## 九、相关故障记录
+
+本包遇到的典型问题及处理步骤见项目根目录《AI开发变更与问题解决手册》：
+
+- MySQL 在中文路径下初始化失败：KB-20261207-02
+- Vosk 模型在中文路径下加载失败：KB-20261207-03
+- 包内 Python 依赖与测试启动：KB-20261207-04、KB-20261207-08
+- 导入识别一直转圈或示值未预填：KB-20261207-09
+- 备份提示缺少 PROCESS 权限：KB-20261207-07
