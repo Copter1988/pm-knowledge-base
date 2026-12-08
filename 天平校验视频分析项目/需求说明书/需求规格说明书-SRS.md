@@ -291,7 +291,7 @@ tags:
 | FR-025 | ✅ | RecognitionResultTest、T-SYS-04 | BALANCE_MISMATCH 阻断 |
 | FR-026 | ✅ | MasterDataControllerTest、模板页人工验证 | 重复字段被阻止 |
 
-> 小结：26 条 FR，**全部实现**；100 项 Java 自动化测试（0 跳过）与 6 项 OCR tests 通过，DEF-001~009 均已关闭或接受。
+> 小结：26 条 FR，**全部实现**；Java 100 项测试 0 失败（99 通过、1 项条件跳过）与 6 项 OCR tests 通过，DEF-001~011 均已关闭或接受；V1.0-RC4 已修复视频回放。
 
 #### 3.1.3 各角色功能详述
 

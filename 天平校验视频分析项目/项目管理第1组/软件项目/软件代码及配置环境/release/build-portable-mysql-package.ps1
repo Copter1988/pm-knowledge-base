@@ -1,6 +1,6 @@
 ﻿param(
     [string]$OutputDir = "E:\天平校验系统交付",
-    [string]$PackageName = "天平校验系统_全内置免安装版_V1.0-RC2",
+    [string]$PackageName = "天平校验系统_全内置免安装版_V1.0-RC4",
     [string]$JavaHome = "C:\Program Files\Java\jdk-17",
     [string]$BuildCache = (Join-Path $env:TEMP "TPJY-allinone-build-cache"),
     [switch]$RefreshRuntimes
@@ -188,7 +188,9 @@ https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
     (New-Object System.Text.UTF8Encoding($false))
 )
 
-Get-ChildItem -LiteralPath $templateRoot -Force | ForEach-Object {
+Get-ChildItem -LiteralPath $templateRoot -Force |
+    Where-Object { $_.Name -ne "launch-portable.vbs" } |
+    ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $stageRoot -Recurse -Force
 }
 
@@ -200,6 +202,13 @@ Get-ChildItem -LiteralPath $templateRoot -Force | ForEach-Object {
     Copy-Item -LiteralPath (Join-Path $codeRoot "scripts\$_") -Destination (Join-Path $stageRoot "scripts\$_")
 }
 
+Copy-Item -LiteralPath (Join-Path $codeRoot "docs\使用说明.md") `
+    -Destination (Join-Path $stageRoot "使用说明.md")
+Copy-Item -LiteralPath (Join-Path $codeRoot "docs\局域网部署说明.md") `
+    -Destination (Join-Path $stageRoot "部署与安全软件说明.md")
+Copy-Item -LiteralPath (Join-Path $codeRoot "docs\调试排查清单.md") `
+    -Destination (Join-Path $stageRoot "故障排查清单.md")
+
 Copy-Item -LiteralPath (Join-Path $codeRoot "models\vosk-model-small-cn-0.22") -Destination (Join-Path $stageRoot "models") -Recurse -Force
 
 $manifest = @(
@@ -209,6 +218,9 @@ $manifest = @(
     "Java：OpenJDK 17.0.12，包内运行"
     "Python：3.11.9 Embedded，含 RapidOCR、ONNX Runtime、OpenCV、Vosk"
     "MySQL：8.0.44 Community，包内运行"
+    "启动方式：隐藏守护进程，Java/MySQL异常退出后自动恢复"
+    "视频回放：HEVC/H.265等浏览器不兼容编码自动生成H.264预览"
+    "随包文档：使用说明、部署与安全软件说明、故障排查清单"
     "应用端口：8080"
     "内置 MySQL：127.0.0.1:3307"
 ) -join "`r`n"

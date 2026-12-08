@@ -14,6 +14,7 @@ import com.tpjy.mapper.SysUserMapper;
 import com.tpjy.mapper.VideoMapper;
 import com.tpjy.service.QueryService;
 import com.tpjy.service.ReviewService;
+import com.tpjy.service.video.VideoPlaybackService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,6 +47,8 @@ public class ReviewConfirmController {
     private VideoMapper videoMapper;
     @Resource
     private QueryService queryService;
+    @Resource
+    private VideoPlaybackService videoPlaybackService;
 
     @GetMapping("/pending")
     public String pending(Model model) {
@@ -71,7 +74,7 @@ public class ReviewConfirmController {
                 .orderByDesc("uploaded_at")
                 .last("limit 1"));
         if (video != null) {
-            model.addAttribute("videoUrl", videoUrl(video.getFilePath()));
+            model.addAttribute("videoUrl", videoPlaybackService.playbackUrlForStoredPath(video.getFilePath()));
             model.addAttribute("videoName", video.getOriginalName());
         }
         return "reviewer/review-detail";
@@ -118,12 +121,4 @@ public class ReviewConfirmController {
         }
     }
 
-    private String videoUrl(String filePath) {
-        if (filePath == null || filePath.trim().isEmpty()) {
-            return null;
-        }
-        String normalized = filePath.replace('\\', '/');
-        int index = normalized.indexOf("upload/");
-        return "/" + (index >= 0 ? normalized.substring(index) : normalized);
-    }
 }

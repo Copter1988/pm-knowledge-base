@@ -53,6 +53,12 @@ public class VideoRetentionService {
         for (Video video : expired) {
             try {
                 Path path = resolvePath(video.getFilePath());
+                if (path != null) {
+                    Path preview = VideoPlaybackService.previewFile(path.toFile()).toPath();
+                    if (Files.exists(preview)) {
+                        Files.delete(preview);
+                    }
+                }
                 if (path != null && Files.exists(path)) {
                     Files.delete(path);
                 }

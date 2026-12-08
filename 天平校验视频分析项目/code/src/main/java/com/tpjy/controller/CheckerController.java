@@ -15,6 +15,7 @@ import com.tpjy.mapper.ScreenProfileMapper;
 import com.tpjy.service.CurveRenderer;
 import com.tpjy.service.QueryService;
 import com.tpjy.service.RecognitionService;
+import com.tpjy.service.video.VideoPlaybackService;
 import com.tpjy.service.video.VideoStorageService;
 import com.tpjy.service.speech.RecordingTimeService;
 import com.tpjy.dto.RecordingTimeResult;
@@ -44,6 +45,8 @@ public class CheckerController {
     private ScreenProfileMapper screenProfileMapper;
     @Resource
     private VideoStorageService videoStorageService;
+    @Resource
+    private VideoPlaybackService videoPlaybackService;
     @Resource
     private RecognitionService recognitionService;
     @Resource
@@ -82,6 +85,7 @@ public class CheckerController {
             }
             LoginUser user = (LoginUser) session.getAttribute(com.tpjy.common.Constants.SESSION_USER);
             StoredVideoInfo stored = videoStorageService.store(video);
+            videoPlaybackService.startPreparing(stored.getFile());
             RecordingTimeResult recording = recordingTimeService.resolve(
                     stored.getFile(), stored.getOriginalName(), stored.getStoredAt());
 
@@ -117,11 +121,7 @@ public class CheckerController {
             result.checkSelectedBalance(balance.getBalanceCode());
             model.addAttribute("result", result);
             model.addAttribute("storedVideo", stored);
-            String relative = stored.getRelativePath().replace('\\', '/');
-            int uploadIndex = relative.indexOf("/upload/");
-            if (uploadIndex >= 0) {
-                model.addAttribute("videoUrl", relative.substring(uploadIndex));
-            }
+            model.addAttribute("videoUrl", videoPlaybackService.playbackUrlForFile(stored.getFile()));
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
             return "checker/new";

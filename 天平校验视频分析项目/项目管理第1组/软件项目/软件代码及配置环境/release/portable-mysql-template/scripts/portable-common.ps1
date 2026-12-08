@@ -57,6 +57,8 @@ $script:MySqlIni = Join-Path $script:ConfigDir "my.ini"
 $script:DbEnvFile = Join-Path $script:ConfigDir "db.env"
 $script:MySqlPidFile = Join-Path $script:ConfigDir "mysql.pid"
 $script:AppPidFile = Join-Path $script:ConfigDir "app.pid"
+$script:SupervisorPidFile = Join-Path $script:ConfigDir "supervisor.pid"
+$script:StopRequestedFile = Join-Path $script:ConfigDir "stop.requested"
 $script:AppJar = Join-Path $script:PackageRoot "app\tpjy-1.0.0.jar"
 
 function Ensure-PortableDirectories {
@@ -444,4 +446,24 @@ function Stop-PortableApplication {
         Wait-Process -Id $processId -Timeout 15 -ErrorAction SilentlyContinue
     }
     Remove-Item -LiteralPath $script:AppPidFile -Force -ErrorAction SilentlyContinue
+}
+
+function Stop-PortableSupervisor {
+    if (-not (Test-Path -LiteralPath $script:SupervisorPidFile)) {
+        return
+    }
+
+    try {
+        $supervisorId = [int](Get-Content -LiteralPath $script:SupervisorPidFile -Raw).Trim()
+        $processInfo = Get-CimInstance Win32_Process -Filter "ProcessId=$supervisorId" -ErrorAction SilentlyContinue
+        if ($processInfo -and $processInfo.CommandLine -and
+            $processInfo.CommandLine.Contains("start-portable.ps1") -and
+            $processInfo.CommandLine.Contains($script:PackageRoot)) {
+            Stop-Process -Id $supervisorId -Force -ErrorAction SilentlyContinue
+            Wait-Process -Id $supervisorId -Timeout 10 -ErrorAction SilentlyContinue
+        }
+    }
+    finally {
+        Remove-Item -LiteralPath $script:SupervisorPidFile -Force -ErrorAction SilentlyContinue
+    }
 }

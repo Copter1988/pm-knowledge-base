@@ -1,14 +1,52 @@
 ﻿param(
     [int]$Port = 8080,
     [int]$MySqlPort = 3307,
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    [switch]$Supervise
 )
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "portable-common.ps1")
 
+function Write-LauncherLog {
+    param([string]$Message)
+    Ensure-PortableDirectories
+    $logFile = Join-Path $script:LogDir "launcher.log"
+    Add-Content -LiteralPath $logFile -Value "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $Message" -Encoding UTF8
+}
+
+function Test-SupervisorRunning {
+    if (-not (Test-Path -LiteralPath $script:SupervisorPidFile)) {
+        return $false
+    }
+    try {
+        $supervisorId = [int](Get-Content -LiteralPath $script:SupervisorPidFile -Raw).Trim()
+        $processInfo = Get-CimInstance Win32_Process -Filter "ProcessId=$supervisorId" -ErrorAction SilentlyContinue
+        return [bool]($processInfo -and
+            $processInfo.CommandLine -and
+            $processInfo.CommandLine.Contains("start-portable.ps1") -and
+            $processInfo.CommandLine.Contains($script:PackageRoot))
+    }
+    catch {
+        return $false
+    }
+}
+
+# The hidden PowerShell launcher keeps this process alive independently from the visible batch window.
+if ($Supervise -and (Test-SupervisorRunning)) {
+    $deadline = (Get-Date).AddSeconds(30)
+    while ((Get-Date) -lt $deadline -and -not (Test-AppReady -Port $Port)) {
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $NoBrowser) {
+        Start-Process "http://localhost:$Port/login"
+    }
+    exit 0
+}
+
 try {
     Ensure-PortableDirectories
+    Remove-Item -LiteralPath $script:StopRequestedFile -Force -ErrorAction SilentlyContinue
     Write-PortableMySqlConfig -Port $MySqlPort
 
     $dbConfig = Read-PortableDbConfig
@@ -59,10 +97,51 @@ FLUSH PRIVILEGES;
     if (-not $NoBrowser) {
         Start-Process $url
     }
+
+    if ($Supervise) {
+        Set-Content -LiteralPath $script:SupervisorPidFile -Value $PID -Encoding ASCII
+        Write-LauncherLog "守护进程已启动，PID=$PID"
+
+        while ($true) {
+            Start-Sleep -Seconds 3
+            if (Test-Path -LiteralPath $script:StopRequestedFile) {
+                Write-LauncherLog "检测到停止请求，守护进程退出。"
+                break
+            }
+            try {
+                if (-not (Test-PortListening -Port $MySqlPort)) {
+                    Write-LauncherLog "检测到 MySQL 已退出，正在自动重启。"
+                    [void](Start-PortableMySql -Port $MySqlPort -RootPassword $dbConfig["ROOT_PASSWORD"])
+                }
+                if (-not (Test-AppReady -Port $Port)) {
+                    if (Test-PortListening -Port $Port) {
+                        continue
+                    }
+                    Write-LauncherLog "检测到应用已退出，正在自动重启。"
+                    [void](Start-PortableApplication -Port $Port -MySqlPort $MySqlPort -DbConfig $dbConfig)
+                }
+            }
+            catch {
+                Write-LauncherLog "自动恢复失败：$($_.Exception.Message)"
+            }
+        }
+    }
 }
 catch {
     Write-Host ""
     Write-Host "启动失败：$($_.Exception.Message)" -ForegroundColor Red
     Write-Host "日志目录：$script:LogDir"
+    Write-LauncherLog "启动失败：$($_.Exception.Message)"
     exit 1
+}
+finally {
+    if (Test-Path -LiteralPath $script:SupervisorPidFile) {
+        try {
+            $currentId = (Get-Content -LiteralPath $script:SupervisorPidFile -Raw).Trim()
+            if ($currentId -eq [string]$PID) {
+                Remove-Item -LiteralPath $script:SupervisorPidFile -Force -ErrorAction SilentlyContinue
+            }
+        }
+        catch {}
+    }
 }

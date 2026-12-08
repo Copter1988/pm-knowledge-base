@@ -23,7 +23,7 @@ tags:
 | 项 | 内容 |
 |---|---|
 | 基线标识 | B_CODE（代码基线） |
-| 当前版本 | V1.2.4 工作区（Tag 待补；代码合并提交 `9f6a98a`，当前 `main` 后续提交以 `git log` 为准；QA-006 时间口径与称重曲线已回归；含 12-07 核对布局界面增量） |
+| 当前版本 | V1.2.5 工作区（Tag 待补；含 12-07 核对布局增量和 12-08 RC4 视频回放、静态目录映射、HEVC 自动转码与启停修复） |
 | 建立里程碑 | M3 编码完成（2026-10-26） |
 | 状态 | 已建立 |
 | Tag | `v1.2.1-code`（2026-11-30 补丁版；`v1.2.0-code` 保留历史） |
@@ -32,7 +32,7 @@ tags:
 
 | 配置项 | 标识 | 存放位置 | 版本 | 说明 |
 |---|---|---|---|---|
-| 源代码（甲模块） | `TPJY_IMP_SRC_A` | `code/src/main/java/com/tpjy/`（service/frame、qr、ocr、speech、video、audit 等） | V1.1 | 识别 / 判定 / 查询导出 / 审计 / 语音时间 / 屏幕配置 |
+| 源代码（甲模块） | `TPJY_IMP_SRC_A` | `code/src/main/java/com/tpjy/`（service/frame、qr、ocr、speech、video、audit 等） | V1.2.5 | 识别 / 判定 / 查询导出 / 审计 / 语音时间 / 屏幕配置 / 浏览器视频预览 |
 | 源代码（乙模块） | `TPJY_IMP_SRC_B` | `code/src/main/java/com/tpjy/`（controller、service、dto、entity、mapper 等） | V1.1 | 登录权限 / 记录管理 / 复核 / 主数据 / 屏幕配置 |
 | 数据库脚本 | `TPJY_IMP_SQL` | `code/src/main/resources/sql/`（schema.sql、migration_v2/v3，启动自动补列） | V1.1 | 含 screen_profile / recording_time 字段 |
 | 前端资源与模板 | `TPJY_IMP_WEB` | `code/src/main/resources/static/`（css/js/fonts）、`templates/` | V1.1 | Thymeleaf 页面模板与样式；含核对页 verify-layout 布局 |
@@ -52,6 +52,7 @@ tags:
 | CM-011 | 2026-12-06 | 验收口径复核：冲突日期强制确认；开头 25 秒身份卡预检与原文件名展示 | 100 Java + 6 OCR tests；待 V1.2.3 Tag |
 | CM-012 | 2026-12-06 | 称重曲线加载已复核记录；校验日期改用导入时间，录制时间独立保存 | 100 Java + 6 OCR tests；待 V1.2.4 Tag |
 | CM-014 | 2026-12-07 | 核对并提交、校验结果核对、复核详情三页改为视频吸顶、读数并排；徽标与表头换行优化 | 仅 `app.css` + 3 个 Thymeleaf 模板；100 Java tests；待 V1.2.5 Tag |
+| CM-015 | 2026-12-08 | 修正视频/抽帧/曲线静态目录映射；新增 HEVC/H.265 到 H.264 + AAC 预览转码与清理；上传期间后台生成预览；便携启停脚本先停守护进程 | Java 100 项 0 失败/1 条件跳过，OCR 6 项通过；进入 V1.2.5 工作区，待 Tag |
 
 ## 关联
 

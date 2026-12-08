@@ -19,6 +19,7 @@ import com.tpjy.service.JudgeService;
 import com.tpjy.service.RecognitionService;
 import com.tpjy.service.RecordService;
 import com.tpjy.service.video.VideoStorageService;
+import com.tpjy.service.video.VideoPlaybackService;
 import com.tpjy.service.speech.RecordingTimeService;
 import com.tpjy.dto.RecordingTimeResult;
 import com.tpjy.util.TpjyUtils;
@@ -62,6 +63,8 @@ public class RecordController {
     @Resource
     private VideoStorageService videoStorageService;
     @Resource
+    private VideoPlaybackService videoPlaybackService;
+    @Resource
     private RecognitionService recognitionService;
     @Resource
     private RecordService recordService;
@@ -95,6 +98,7 @@ public class RecordController {
             }
             LoginUser user = (LoginUser) session.getAttribute(Constants.SESSION_USER);
             StoredVideoInfo stored = videoStorageService.store(video);
+            videoPlaybackService.startPreparing(stored.getFile());
             RecordingTimeResult recording = recordingTimeService.resolve(
                     stored.getFile(), stored.getOriginalName(), stored.getStoredAt());
 
@@ -287,9 +291,7 @@ public class RecordController {
     }
 
     private String videoUrl(StoredVideoInfo stored) {
-        String relative = stored.getRelativePath().replace('\\', '/');
-        int idx = relative.indexOf("/upload/");
-        return idx >= 0 ? relative.substring(idx) : relative;
+        return videoPlaybackService.playbackUrlForFile(stored.getFile());
     }
 
     private void clearSession(HttpSession session) {
