@@ -1,8 +1,10 @@
-# AI collaboration rules
+# AI 协作规则
 
-- Before changing code, configuration, release scripts, or project documentation in this repository, read `天平校验视频分析项目/AI开发变更与问题解决手册.md`.
-- Before fixing a bug, search that manual for the reported symptom or a related issue ID.
-- After every completed change, add or update a change record in the manual while the work is still in the working tree.
-- After diagnosing a recurring or non-obvious bug, add a knowledge-base entry with the symptom, cause, fix, verification, and prevention.
-- Never delete previous entries. Mark superseded entries and link the replacement.
-- Do not commit or push unless the user explicitly asks.
+- 修改代码、配置、发布脚本或项目文档前，先阅读 `天平校验视频分析项目/AI开发变更与问题解决手册.md`，并检索是否已有同类问题。
+- 修复缺陷前，先在该手册中搜索报错现象或相关 KB 编号。
+- 本仓库有两棵源码树：`天平校验视频分析项目/code/src/` 和 `天平校验视频分析项目/项目管理第1组/软件项目/软件代码及配置环境/src/`。修改必须同步两处，或先在手册中明确记录哪一棵是唯一源。
+- 修改模板或样式后，必须重新构建 `tpjy-1.0.0.jar`，并用 `unzip -p` 检查 jar 内文件；不能只验证源码运行或页面显示。
+- 每次完成修改后，在工作区仍保留时追加或更新手册中的 CHG 记录；Git 提交后回填对应条目的 Git 状态。
+- 排查并解决复发或非显而易见的问题后，补充 KB 条目，包含现象、原因、处理、验证、预防。
+- 不得删除历史条目；被取代的条目保留并标记、链接到新条目。
+- 除非用户明确要求，否则不提交、不推送 Git。
