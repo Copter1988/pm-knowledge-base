@@ -33,7 +33,7 @@ tags:
 | 配置项 | 标识 | 存放位置 | 版本 | 说明 |
 |---|---|---|---|---|
 | 可运行 JAR | `TPJY_REL_PKG` | `项目管理第1组/软件项目/软件代码及配置环境/release/tpjy-1.0.0.jar` | V1.0-RC4 | 2026-12-08 构建；SHA256 `59b1429ebeac44bdbff57eb9bdb279d58b4b1f8efbeccfe1c7ab33eab1bcbd75` |
-| 正式客户安装包 | `TPJY_REL_ZIP` | `E:\天平校验系统交付\天平校验系统_全内置免安装版_V1.0-RC4.zip` | V1.0-RC4 | 476,693,689 字节；SHA256 `FCE86CD80B20311E2222709E8C522A70EEFD7B0F83B894899EFBE792219973E9` |
+| 正式客户安装包 | `TPJY_REL_ZIP` | `E:\天平校验系统交付\天平校验系统_全内置免安装版_V1.0-RC4.zip` | V1.0-RC4 | 476,695,958 字节；SHA256 `348797300D4BB00C477EB538C51B4A54B8FF7B020689B1FFD59E9E73C25E6D74` |
 | 启动脚本与运行说明 | `TPJY_REL_RUN` | `.../release/启动系统.bat`、`启动系统.ps1`、`运行说明.md`、`portable-mysql-template/` | V1.0-RC4 | 隐藏守护进程；停止时先关闭守护进程；不携带 `launch-portable.vbs` |
 | 随包 ffmpeg | `TPJY_REL_FFMPEG` | `.../release/ffmpeg/ffmpeg.zip` | 9.0.2 | GitHub 100 MiB 限制下改为压缩分发，启动时自动解压；压缩包 SHA256 `40a157398cbd6eaff402704400507740a24ffe8ed63a51eed153b5d931f358f7` |
 | 配置与使用说明 | `TPJY_REL_MANUAL` | `code/docs/`、`项目维护手册.md`、`release/运行说明.md` | V1.0-RC4 | 已同步 RC4 视频回放、受限安全软件环境、集中主机部署和启停脚本说明 |
